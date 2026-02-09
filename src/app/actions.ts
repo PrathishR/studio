@@ -135,9 +135,9 @@ export async function verifyJobPosting(
     console.error('AI verification failed:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
     // Check for API key error specifically.
-    if (errorMessage.includes('API key not valid') || errorMessage.includes('API key is invalid')) {
+    if (errorMessage.includes('API key') || errorMessage.includes('GEMINI_API_KEY')) {
        return {
-        message: 'The AI analysis failed. Your Google AI API key is missing or invalid. Please add a valid GEMINI_API_KEY to your .env.local file and restart your server.',
+        message: 'The AI analysis failed because your Google AI API key is missing or invalid. Please create a file named .env.local in your project root, add your key as GEMINI_API_KEY="YOUR_KEY_HERE", and then restart your development server.',
       };
     }
     // Return the specific error for other cases.
