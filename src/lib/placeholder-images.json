@@ -5,6 +5,24 @@
       "description": "Two people shaking hands, representing a trusted partnership in job searching.",
       "imageUrl": "https://images.unsplash.com/photo-1521791136064-7986c2920216?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx0cnVzdHxlbnwwfHx8fDE3MDkyMDIyOTV8MA&ixlib=rb-4.0.3&q=80&w=1080",
       "imageHint": "trust partnership"
+    },
+    {
+      "id": "hero-landing",
+      "description": "A diverse group of young professionals collaborating in a modern office.",
+      "imageUrl": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzdGFydHVwJTIwdGVhbXxlbnwwfHx8fDE3MTY1NjY4MTF8MA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "collaboration technology"
+    },
+    {
+      "id": "problem",
+      "description": "A stressed student looking at a laptop screen.",
+      "imageUrl": "https://images.unsplash.com/photo-1485322551133-3a4c27a9d925?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzdHVkZW50JTIwc3RyZXNzfGVufDB8fHx8MTcxNjU2OTQ5NHww&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "student stress"
+    },
+    {
+      "id": "solution",
+      "description": "An abstract technological background with glowing nodes and connections.",
+      "imageUrl": "https://images.unsplash.com/photo-1535223289827-42f1e9919769?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMHRlY2hub2xvZ3l8ZW58MHx8fHwxNzE2NTY5NTYyfDA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "abstract technology"
     }
   ]
 }
