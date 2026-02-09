@@ -18,6 +18,8 @@ import {
   Shield,
   Linkedin,
   BookUser,
+  ScanText,
+  GitCompareArrows,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -54,6 +56,24 @@ export default function Home() {
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero-landing');
   const problemImage = PlaceHolderImages.find(img => img.id === 'problem');
   const solutionImage = PlaceHolderImages.find(img => img.id === 'solution');
+
+  const MiniFeatureCard = ({
+    icon: Icon,
+    title,
+    description,
+  }: {
+    icon: React.ElementType;
+    title: string;
+    description: string;
+  }) => (
+    <div className="bg-card/50 p-4 rounded-lg border border-white/10 flex items-start gap-4 h-full">
+      <Icon className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+      <div>
+        <h4 className="font-semibold text-white">{title}</h4>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+    </div>
+  );
 
   return (
     <div className="flex flex-col min-h-screen bg-gradient-to-b from-[#0c1222] to-background">
@@ -167,23 +187,66 @@ export default function Home() {
              <h2 className="text-3xl md:text-4xl font-bold text-white">How It Works</h2>
              <p className="mt-4 text-muted-foreground">A simple, transparent process to ensure your safety and confidence in every application.</p>
           </div>
-          <div className="mt-16 grid md:grid-cols-4 gap-8 md:gap-4 relative text-center">
-            {['Submit', 'Analyze', 'Score', 'Apply'].map((step, i) => (
-              <React.Fragment key={step}>
-                <div className="flex flex-col items-center">
-                  <div className="bg-card border-2 border-primary/30 h-20 w-20 rounded-full flex items-center justify-center">
-                     <span className="text-3xl font-bold text-primary">{i + 1}</span>
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold text-white">{step}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {
-                      ['An employer posts a job.', 'Our AI engine analyzes dozens of data points.', 'A Trust Score is generated for the post.', 'Students apply to verified, trusted jobs.'][i]
-                    }
-                  </p>
+          <div className="mt-16 max-w-4xl mx-auto">
+            <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="flex-shrink-0 flex flex-col items-center text-center">
+                <div className="bg-card border-2 border-primary/30 h-20 w-20 rounded-full flex items-center justify-center">
+                   <span className="text-3xl font-bold text-primary">1</span>
                 </div>
-                {i < 3 && <div className="hidden md:block absolute top-10 left-0 w-full h-px bg-border -z-10" style={{ transform: `translateX(${((i + 0.5) / 4) * 100}%)`, width: '25%' }} />}
-              </React.Fragment>
-            ))}
+                <h3 className="mt-4 text-lg font-semibold text-white">Submit Posting</h3>
+              </div>
+              <div className="text-center md:text-left flex-1">
+                <p className="text-muted-foreground">An employer posts a job, or a student submits a posting for verification. Our system accepts job descriptions, images, or URLs.</p>
+              </div>
+            </div>
+
+            <div className="h-16 w-px bg-border mx-auto md:ml-10" />
+
+            <div className="flex flex-col md:flex-row items-start gap-8">
+               <div className="flex-shrink-0 flex flex-col items-center text-center">
+                <div className="bg-card border-2 border-primary/30 h-20 w-20 rounded-full flex items-center justify-center">
+                   <span className="text-3xl font-bold text-primary">2</span>
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-white">AI Analysis</h3>
+              </div>
+              <div className="flex-1 w-full">
+                 <p className="text-muted-foreground text-center md:text-left mb-6">Our AI engine performs a multi-layered analysis, checking dozens of data points in real-time.</p>
+                 <div className="grid sm:grid-cols-2 gap-4">
+                    <MiniFeatureCard icon={ScanText} title="Content Analysis" description="Scans job description for suspicious language and phrases." />
+                    <MiniFeatureCard icon={UserCheck} title="Identity Verification" description="Cross-references recruiter details with company records." />
+                    <MiniFeatureCard icon={Linkedin} title="Activity Analysis" description="Evaluates content diversity on the company's LinkedIn page." />
+                    <MiniFeatureCard icon={GitCompareArrows} title="Cross-Validation" description="Verifies location, contact info, and online reputation." />
+                 </div>
+              </div>
+            </div>
+
+            <div className="h-16 w-px bg-border mx-auto md:ml-10" />
+
+             <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="flex-shrink-0 flex flex-col items-center text-center">
+                <div className="bg-card border-2 border-primary/30 h-20 w-20 rounded-full flex items-center justify-center">
+                   <span className="text-3xl font-bold text-primary">3</span>
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-white">Generate Score</h3>
+              </div>
+              <div className="text-center md:text-left flex-1">
+                <p className="text-muted-foreground">All data points are synthesized into a single, easy-to-understand Trust Score. Posts with low scores are flagged and may be restricted.</p>
+              </div>
+            </div>
+
+            <div className="h-16 w-px bg-border mx-auto md:ml-10" />
+            
+            <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="flex-shrink-0 flex flex-col items-center text-center">
+                <div className="bg-card border-2 border-primary/30 h-20 w-20 rounded-full flex items-center justify-center">
+                   <span className="text-3xl font-bold text-primary">4</span>
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-white">Apply with Confidence</h3>
+              </div>
+              <div className="text-center md:text-left flex-1">
+                <p className="text-muted-foreground">Students can browse and apply to a curated list of verified, high-trust job opportunities, free from the worry of scams.</p>
+              </div>
+            </div>
           </div>
         </section>
 
