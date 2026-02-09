@@ -63,7 +63,7 @@ function getRandomScore(min: number, max: number): number {
  */
 function generateMockAnalysis(): ComprehensiveAnalysisOutput {
   const tiers = [
-    { name: 'Tier 1', scoreMin: 80, scoreMax: 95, company: 'MegaCorp Inc.', recruiterEmailDomain: 'megacorp.com' },
+    { name: 'Tier 1', scoreMin: 80, scoreMax: 90, company: 'MegaCorp Inc.', recruiterEmailDomain: 'megacorp.com' },
     { name: 'Tier 2', scoreMin: 70, scoreMax: 80, company: 'Innovate Solutions', recruiterEmailDomain: 'innovate-sol.com' },
     { name: 'Tier 3', scoreMin: 45, scoreMax: 70, company: 'Local Biz Services', recruiterEmailDomain: 'localbiz.net' },
     { name: 'Unknown', scoreMin: 10, scoreMax: 40, company: 'Suspicious Co', recruiterEmailDomain: 'gmail.com' },
