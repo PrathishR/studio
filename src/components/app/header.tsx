@@ -12,13 +12,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Logo } from '@/components/icons/logo';
-import { useState } from 'react';
-import { ResetPasswordDialog } from './reset-password-dialog';
 
 export function Header() {
-  const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
   // This would come from an auth context in a real app
-  const userEmail = 'user@example.com';
+  const userPhone = '+91 98765 43210';
 
   return (
     <>
@@ -42,18 +39,9 @@ export function Header() {
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none">User</p>
-                    <p className="text-xs leading-none text-muted-foreground">{userEmail}</p>
+                    <p className="text-xs leading-none text-muted-foreground">{userPhone}</p>
                   </div>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onSelect={e => {
-                    e.preventDefault();
-                    setIsResetDialogOpen(true);
-                  }}
-                >
-                  Reset Password
-                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/">Log out</Link>
@@ -63,11 +51,6 @@ export function Header() {
           </div>
         </div>
       </header>
-      <ResetPasswordDialog
-        isOpen={isResetDialogOpen}
-        setIsOpen={setIsResetDialogOpen}
-        email={userEmail}
-      />
     </>
   );
 }

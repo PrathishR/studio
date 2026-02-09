@@ -42,8 +42,8 @@ function LoginComponent() {
                 <Input id="aadhar" type="text" placeholder="xxxx xxxx xxxx" required defaultValue={isStudent ? "1234 5678 9012" : "2109 8765 4321"} />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" required defaultValue="password" />
+                <Label htmlFor="phone">Phone Number</Label>
+                <Input id="phone" type="tel" placeholder="+91 xxxxx xxxxx" required defaultValue={isStudent ? "+91 98765 43210" : "+91 87654 32109"} />
               </div>
               <Button asChild className="w-full">
                 <Link href={redirectPath}>Login</Link>
