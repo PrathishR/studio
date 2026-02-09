@@ -134,13 +134,15 @@ export async function verifyJobPosting(
   } catch (error) {
     console.error('AI verification failed:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
-    if (errorMessage.includes('API key not valid')) {
+    // Check for API key error specifically.
+    if (errorMessage.includes('API key not valid') || errorMessage.includes('API key is invalid')) {
        return {
-        message: 'The AI analysis failed. Your Google AI API key is missing or invalid. Please add a valid GEMINI_API_KEY to your .env.local file.',
+        message: 'The AI analysis failed. Your Google AI API key is missing or invalid. Please add a valid GEMINI_API_KEY to your .env.local file and restart your server.',
       };
     }
+    // Return the specific error for other cases.
     return {
-      message: 'An error occurred during verification. Please try again.',
+      message: `An error occurred during verification: ${errorMessage}`,
     };
   }
 }
