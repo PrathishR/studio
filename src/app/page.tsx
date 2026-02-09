@@ -21,26 +21,6 @@ export default function Home() {
               <Logo className="h-8 w-8 text-foreground" />
               <span className="text-xl font-bold text-foreground">TrustLink</span>
             </Link>
-            <nav className="hidden md:flex items-center gap-8">
-              <Link
-                href="/verify"
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-              >
-                Verify a Job
-              </Link>
-              <Link
-                href="#"
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-              >
-                About Us
-              </Link>
-              <Link
-                href="#"
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-              >
-                Contact
-              </Link>
-            </nav>
             <div className="flex items-center gap-2">
               <Button asChild>
                 <Link href="/dashboard">Get Started</Link>
@@ -55,16 +35,6 @@ export default function Home() {
                   </SheetTrigger>
                   <SheetContent side="right">
                     <div className="grid gap-4 py-6">
-                      <Link href="/verify" className="text-lg font-medium text-muted-foreground">
-                        Verify a Job
-                      </Link>
-                      <Link href="#" className="text-lg font-medium text-muted-foreground">
-                        About Us
-                      </Link>
-                      <Link href="#" className="text-lg font-medium text-muted-foreground">
-                        Contact
-                      </Link>
-                      <Separator />
                       <Button asChild>
                         <Link href="/dashboard">Get Started</Link>
                       </Button>
