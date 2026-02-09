@@ -24,28 +24,6 @@ export default function Home() {
               <Logo className="h-8 w-8 text-foreground" />
               <span className="text-xl font-bold text-foreground">TrustLink</span>
             </Link>
-            <div className="flex items-center gap-2">
-              <Button asChild>
-                <Link href="/dashboard">Get Started</Link>
-              </Button>
-              <div className="md:hidden">
-                <Sheet>
-                  <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <Menu className="h-6 w-6" />
-                      <span className="sr-only">Toggle Menu</span>
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent side="right">
-                    <div className="grid gap-4 py-6">
-                      <Button asChild>
-                        <Link href="/dashboard">Get Started</Link>
-                      </Button>
-                    </div>
-                  </SheetContent>
-                </Sheet>
-              </div>
-            </div>
           </div>
         </div>
       </header>
@@ -56,11 +34,11 @@ export default function Home() {
             <div>
               <Image
                 src={heroImage?.imageUrl ?? 'https://placehold.co/600x500'}
-                alt={heroImage?.description ?? 'Illustration'}
+                alt={heroImage?.description ?? 'A professional handshake between two people, symbolizing a trusted connection.'}
                 width={600}
                 height={500}
                 className="rounded-xl mx-auto animate-float-up"
-                data-ai-hint={heroImage?.imageHint ?? 'illustration handshake'}
+                data-ai-hint={heroImage?.imageHint ?? 'handshake business'}
               />
             </div>
             <div className="text-center md:text-left">
