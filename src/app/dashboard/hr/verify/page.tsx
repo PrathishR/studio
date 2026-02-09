@@ -41,12 +41,12 @@ export default function VerifyHrAccountPage() {
     if (state.result?.isVerified) {
       toast({
         title: 'Verification Successful!',
-        description: 'Redirecting you to the dashboard...',
+        description: 'Redirecting you to the job posting page...',
         variant: 'default',
       });
       // Redirect after a short delay to allow the user to see the message
       const timer = setTimeout(() => {
-        router.push('/dashboard/hr');
+        router.push('/dashboard/hr/post-job');
       }, 2000);
       return () => clearTimeout(timer);
     }
