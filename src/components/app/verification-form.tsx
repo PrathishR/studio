@@ -175,20 +175,16 @@ function Results({ state }: { state: StudentVerificationState }) {
 
 
 export function VerificationForm() {
-  const initialState: StudentVerificationState = { result: undefined };
+  const initialState: StudentVerificationState = {};
   const [state, formAction] = useActionState(verifyJobPosting, initialState);
-  const [imageDataUri, setImageDataUri] = useState('');
   const [imageName, setImageName] = useState('');
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       setImageName(file.name);
-      const reader = new FileReader();
-      reader.onload = loadEvent => {
-        setImageDataUri(loadEvent.target?.result as string);
-      };
-      reader.readAsDataURL(file);
+    } else {
+      setImageName('');
     }
   };
 
@@ -197,8 +193,6 @@ export function VerificationForm() {
       <Card>
         <CardContent className="p-6">
           <div className="grid gap-6">
-            <input type="hidden" name="jobPostingImage" value={imageDataUri} />
-
             <div className="grid gap-3">
               <Label htmlFor="job-posting-image-upload" className="text-lg font-semibold">
                 Upload Job Posting (Image or PDF)

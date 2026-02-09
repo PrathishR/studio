@@ -6,7 +6,7 @@ import { addJob } from '@/lib/jobs';
 // --- Student Verification Logic ---
 
 const studentFormSchema = z.object({
-  jobPostingImage: z.string().min(1, { message: 'Please upload a job posting file (image or PDF).' }),
+  jobPostingImage: z.any(),
 });
 
 // Define the output types locally now that the AI flows are removed.
@@ -105,11 +105,10 @@ export async function verifyJobPosting(
   prevState: StudentVerificationState,
   formData: FormData
 ): Promise<StudentVerificationState> {
-  const validatedFields = studentFormSchema.safeParse(Object.fromEntries(formData.entries()));
+  const file = formData.get('job_posting_image_file');
 
-  if (!validatedFields.success) {
+  if (!file || (file instanceof File && file.size === 0)) {
     return {
-      errors: validatedFields.error.issues,
       message: 'Validation failed. Please upload a file.',
     };
   }
