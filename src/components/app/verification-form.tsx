@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { VerificationResults } from './verification-results';
 import React, { useState, useActionState } from 'react';
-import { Paperclip, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -62,7 +62,7 @@ export function VerificationForm() {
                   className="cursor-pointer flex-grow"
                 >
                   <div className="flex items-center gap-2 border-2 border-dashed rounded-lg p-4 justify-center text-muted-foreground hover:bg-muted/50 hover:border-primary transition-colors">
-                     <Paperclip />
+                     <Upload />
                       <span>{imageName || 'Click to choose a file'}</span>
                   </div>
                 </label>
