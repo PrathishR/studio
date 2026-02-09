@@ -1,31 +1,47 @@
 'use client';
 
-import { useActionState, useState, ChangeEvent } from 'react';
+import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { verifyJobPosting, type StudentVerificationState } from '@/app/actions';
+import { verifyJobPosting, type StudentVerificationState, type VerificationSummary } from '@/app/actions';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TrustScoreGauge } from './trust-score-gauge';
-import { ResultCard } from './result-card';
-import { AlertTriangle, Briefcase, CheckCircle, Linkedin, Upload, UserCheck, XCircle } from 'lucide-react';
+import { AlertTriangle, Bot, Building, User, AtSign, Linkedin, History, Copy, CheckCircle, XCircle, BadgeHelp, AlertCircle } from 'lucide-react';
+import { Checkbox } from '../ui/checkbox';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { Separator } from '../ui/separator';
+import { cn } from '@/lib/utils';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
+    <Button type="submit" className="w-full mt-6" size="lg" disabled={pending}>
       {pending ? 'Analyzing...' : (
         <>
-          <Upload className="mr-2 h-4 w-4" />
-          Verify Job Posting
+          <Bot className="mr-2 h-5 w-5" />
+          Analyze Posting
         </>
       )}
     </Button>
   );
 }
+
+function TrustScoreImpactItem({ label, value }: { label: string, value: number }) {
+  const color = value > 0 ? 'text-green-500' : value < 0 ? 'text-destructive' : 'text-muted-foreground';
+  const sign = value > 0 ? '+' : '';
+
+  return (
+    <div className="flex justify-between items-center text-sm">
+      <p className="text-muted-foreground">{label}</p>
+      <p className={cn('font-bold', color)}>{sign}{value}</p>
+    </div>
+  );
+}
+
 
 function Results({ state }: { state: StudentVerificationState }) {
   const { pending } = useFormStatus();
@@ -46,54 +62,41 @@ function Results({ state }: { state: StudentVerificationState }) {
             </div>
           </CardContent>
         </Card>
-        <div className="grid md:grid-cols-2 gap-6">
-          {[...Array(4)].map((_, i) => (
-            <Card key={i}>
-              <CardHeader>
-                <Skeleton className="h-6 w-1/2" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-5 w-full mb-2" />
-                <Skeleton className="h-5 w-5/6" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
       </div>
     );
   }
 
-  if (!state.result && state.message) {
+  if (state.errors) {
     return (
-      <Card className="mt-8 bg-destructive/10 border-destructive">
-        <CardHeader>
-          <CardTitle className="text-destructive flex items-center gap-2">
-            <AlertTriangle />
-            Error
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p>{state.message}</p>
-          {state.errors && (
-            <ul className="list-disc pl-5 mt-2">
-              {state.errors.map((error, i) => (
-                <li key={i}>{`${error.path.join('.')} - ${error.message}`}</li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-    );
+      <Alert variant="destructive" className="mt-6">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>Validation Failed</AlertTitle>
+        <AlertDescription>
+          Please check the form for errors:
+          <ul className="list-disc pl-5 mt-2">
+            {state.errors.map(err => <li key={err.path.join('-')}>{err.message}</li>)}
+          </ul>
+        </AlertDescription>
+      </Alert>
+    )
   }
 
-  if (!state.result?.analysis) {
+  if (!state.result) {
     return null; // Initial state before submission
   }
   
-  const { analysis } = state.result;
-  const { trustScore, redFlags, recruiterIdentity, linkedinActivity, inconsistencies } = analysis;
+  const { 
+    finalTrustScore, 
+    trustScoreImpact, 
+    totalTrustAdjustment,
+    companyLegitimacy,
+    recruiterIdentity,
+    impersonationRisk,
+    redFlags,
+    explanation,
+  } = state.result;
 
-  const score = trustScore ?? 0;
+  const score = finalTrustScore;
   const scoreColor = score < 40 ? 'text-destructive' : score < 70 ? 'text-yellow-500' : 'text-green-500';
 
   return (
@@ -112,63 +115,83 @@ function Results({ state }: { state: StudentVerificationState }) {
             {score < 50 && (
                 <div className="p-3 rounded-md bg-destructive/10 text-destructive font-medium flex gap-2 items-start">
                     <AlertTriangle className="h-5 w-5 flex-shrink-0 mt-0.5" />
-                    <span>This job posting has a low trust score. Proceed with extreme caution. The "Apply" button would be disabled on a live platform.</span>
+                    <span>This job posting has a low trust score. Proceed with extreme caution.</span>
                 </div>
             )}
           </div>
         </CardContent>
       </Card>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <ResultCard icon={AlertTriangle} title="AI-Generated Red Flags" variant="destructive">
-          {redFlags?.redFlags && redFlags.redFlags.length > 0 ? (
-            <ul className="space-y-3">
-              {redFlags.redFlags.map((flag, i) => (
-                <li key={i}>
-                  <p className="font-semibold text-destructive-foreground/90">&quot;{flag.flag}&quot;</p>
-                  <p className="text-sm text-destructive-foreground/70">{flag.explanation}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>No major red flags detected in the job description.</p>
-          )}
-        </ResultCard>
+      <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><BadgeHelp /> Verification Summary</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+                <div className="flex justify-between">
+                    <span className="text-muted-foreground">Company Legitimacy:</span>
+                    <span className="font-semibold">{companyLegitimacy}</span>
+                </div>
+                <div className="flex justify-between">
+                    <span className="text-muted-foreground">Recruiter Identity:</span>
+                    <span className="font-semibold">{recruiterIdentity}</span>
+                </div>
+                <div className="flex justify-between">
+                    <span className="text-muted-foreground">Impersonation Risk:</span>
+                     <span className={cn('font-semibold', {
+                        'text-destructive': impersonationRisk === 'High',
+                        'text-yellow-500': impersonationRisk === 'Medium',
+                        'text-green-500': impersonationRisk === 'Low',
+                     })}>{impersonationRisk}</span>
+                </div>
+            </CardContent>
+        </Card>
 
-        <ResultCard icon={UserCheck} title="Recruiter Identity Check" variant={recruiterIdentity?.isVerified ? 'success' : 'destructive'}>
-          <p className="font-semibold">{recruiterIdentity?.isVerified ? 'Identity appears consistent.' : 'Identity mismatch detected.'}</p>
-          <p className="text-sm opacity-80">{recruiterIdentity?.verificationDetails}</p>
-        </ResultCard>
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Bot /> Trust Score Breakdown</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+                <TrustScoreImpactItem label="Company Verification" value={trustScoreImpact.companyVerification} />
+                <TrustScoreImpactItem label="Email Domain Check" value={trustScoreImpact.emailDomainCheck} />
+                <TrustScoreImpactItem label="LinkedIn Validation" value={trustScoreImpact.linkedinValidation} />
+                <TrustScoreImpactItem label="Name Consistency" value={trustScoreImpact.nameConsistency} />
+                <TrustScoreImpactItem label="Behavioral Signals" value={trustScoreImpact.behavioralSignals} />
+                <Separator className="my-2" />
+                 <div className="flex justify-between items-center text-sm font-bold">
+                    <p>Total Adjustment</p>
+                    <p className={cn(totalTrustAdjustment > 0 ? 'text-green-500' : 'text-destructive')}>
+                        {totalTrustAdjustment > 0 ? '+' : ''}{totalTrustAdjustment}
+                    </p>
+                </div>
+            </CardContent>
+        </Card>
 
-        <ResultCard icon={Linkedin} title="LinkedIn Activity Signal">
-          <p className="font-semibold">{linkedinActivity?.diversityScore}/100 Diversity Score</p>
-          <p className="text-sm opacity-80">{linkedinActivity?.analysisSummary}</p>
-        </ResultCard>
+        <Card className="lg:col-span-2">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-destructive"><AlertTriangle /> Red Flags Detected</CardTitle>
+            </CardHeader>
+            <CardContent>
+                {redFlags[0] === "None Detected" ? (
+                    <p className="text-muted-foreground">No major red flags detected.</p>
+                ) : (
+                    <ul className="space-y-2 list-disc pl-5">
+                        {redFlags.map((flag, i) => <li key={i}>{flag}</li>)}
+                    </ul>
+                )}
+            </CardContent>
+        </Card>
+        
+        <Card className="lg:col-span-2">
+            <CardHeader>
+                <CardTitle>Explanation</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground italic">{explanation}</p>
+            </CardContent>
+        </Card>
 
-        <ResultCard icon={Briefcase} title="Consistency & Reputation">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              {inconsistencies?.locationConsistency ? <CheckCircle className="h-5 w-5 text-green-500"/> : <XCircle className="h-5 w-5 text-destructive"/>}
-              <span>Location Consistency</span>
-            </div>
-             <div className="flex items-center gap-2">
-              {inconsistencies?.contactConsistency ? <CheckCircle className="h-5 w-5 text-green-500"/> : <XCircle className="h-5 w-5 text-destructive"/>}
-              <span>Contact Consistency</span>
-            </div>
-            <div className="flex items-center gap-2">
-              {inconsistencies?.reputationConsistency ? <CheckCircle className="h-5 w-5 text-green-500"/> : <XCircle className="h-5 w-5 text-destructive"/>}
-              <span>Reputation Check</span>
-            </div>
-          </div>
-          {inconsistencies?.inconsistenciesFound && <p className="mt-4 text-sm opacity-80">{inconsistencies.inconsistenciesFound}</p>}
-        </ResultCard>
       </div>
-
-      <Card>
-        <CardContent className="p-4 text-center text-muted-foreground italic">
-          “We don’t block jobs based on one signal — we correlate multiple trust signals before students ever see them.”
-        </CardContent>
-      </Card>
     </div>
   );
 }
@@ -177,53 +200,76 @@ function Results({ state }: { state: StudentVerificationState }) {
 export function VerificationForm() {
   const initialState: StudentVerificationState = {};
   const [state, formAction] = useActionState(verifyJobPosting, initialState);
-  const [imageName, setImageName] = useState('');
-
-  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setImageName(file.name);
-    } else {
-      setImageName('');
-    }
-  };
 
   return (
     <form action={formAction}>
-      <Card>
-        <CardContent className="p-6">
-          <div className="grid gap-6">
-            <div className="grid gap-3">
-              <Label htmlFor="job-posting-image-upload" className="text-lg font-semibold">
-                Upload Job Posting (Image or PDF)
-              </Label>
-              <p className="text-sm text-muted-foreground -mt-2">
-                Upload a screenshot or PDF of the job posting for AI analysis.
-              </p>
-              <div className="flex items-center gap-4">
-                <label htmlFor="job-posting-image-upload" className="cursor-pointer flex-grow">
-                  <div className="flex items-center gap-2 border-2 border-dashed rounded-lg p-4 justify-center text-muted-foreground hover:bg-muted/50 hover:border-primary transition-colors">
-                    <Upload />
-                    <span>{imageName || 'Click to choose a file'}</span>
-                  </div>
-                </label>
-              </div>
-
-              <Input
-                id="job-posting-image-upload"
-                name="job_posting_image_file"
-                type="file"
-                accept="image/*,application/pdf"
-                onChange={handleImageChange}
-                className="sr-only"
-                required
-              />
+      <div className="space-y-8">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Building className="text-primary"/> Company Details</CardTitle>
+            <CardDescription>Enter information about the company that posted the job.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid md:grid-cols-2 gap-6">
+            <div className="grid gap-2">
+              <Label htmlFor="companyName">Claimed Company Name</Label>
+              <Input id="companyName" name="companyName" placeholder="e.g., Innovate Solutions" required />
             </div>
+            <div className="grid gap-2">
+              <Label htmlFor="companyWebsite">Company Website</Label>
+              <Input id="companyWebsite" name="companyWebsite" placeholder="https://innovate-sol.com" type="url" />
+            </div>
+            <div className="md:col-span-2 grid gap-2">
+              <Label htmlFor="cin">Company ID (CIN)</Label>
+              <Input id="cin" name="cin" placeholder="e.g., U72200KA2010PTC052869 (21 characters)" />
+              <p className="text-xs text-muted-foreground">
+                Corporate Identification Number from Ministry of Corporate Affairs (MCA).
+              </p>
+            </div>
+          </CardContent>
+        </Card>
 
-            <SubmitButton />
-          </div>
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><User className="text-primary"/> Recruiter Details</CardTitle>
+            <CardDescription>Enter information about the person who posted the job.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid md:grid-cols-2 gap-6">
+            <div className="grid gap-2">
+              <Label htmlFor="recruiterName">Recruiter Name</Label>
+              <Input id="recruiterName" name="recruiterName" placeholder="e.g., Jane Doe" required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="recruiterEmail">Recruiter Email</Label>
+              <Input id="recruiterEmail" name="recruiterEmail" placeholder="jane.doe@innovate-sol.com" type="email" required />
+            </div>
+            <div className="md:col-span-2 grid gap-2">
+              <Label htmlFor="linkedinUrl">LinkedIn Profile URL</Label>
+              <Input id="linkedinUrl" name="linkedinUrl" placeholder="https://linkedin.com/in/janedoe" type="url" />
+            </div>
+          </CardContent>
+        </Card>
+
+         <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><History className="text-primary"/> Behavioral Notes</CardTitle>
+            <CardDescription>Provide any other suspicious patterns you noticed.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+             <div className="grid gap-2">
+              <Label htmlFor="jobsPosted24h">Jobs posted by recruiter in last 24 hours</Label>
+              <Input id="jobsPosted24h" name="jobsPosted24h" type="number" defaultValue="1" min="0" />
+            </div>
+             <div className="flex items-center space-x-2">
+                <Checkbox id="duplicateJobs" name="duplicateJobs" />
+                <Label htmlFor="duplicateJobs" className="font-normal">
+                    Duplicate job descriptions detected across postings.
+                </Label>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <SubmitButton />
       
       <Results state={state} />
 
