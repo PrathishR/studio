@@ -16,6 +16,7 @@ import { Logo } from '@/components/icons/logo';
 export function Header() {
   // This would come from an auth context in a real app
   const userPhone = '+91 98765 43210';
+  const isLoggedIn = true; // Assuming the user is logged in
 
   return (
     <>
@@ -33,6 +34,9 @@ export function Header() {
                     <AvatarImage src="https://picsum.photos/seed/user-avatar/100/100" alt="User" />
                     <AvatarFallback>U</AvatarFallback>
                   </Avatar>
+                  {isLoggedIn && (
+                    <span className="absolute bottom-0 right-0 block h-2 w-2 rounded-full bg-green-500 ring-2 ring-background" />
+                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56" align="end" forceMount>
