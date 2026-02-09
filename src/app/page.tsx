@@ -10,8 +10,11 @@ import {
   Linkedin,
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
+  const heroImage = PlaceHolderImages.find((p) => p.id === 'hero');
+
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <header className="w-full">
@@ -52,12 +55,12 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <Image
-                src="https://placehold.co/600x500/111827/FFFFFF?text=Illustration+of+students%0Acrossing+a+handshake+bridge"
-                alt="Illustration of a handshake forming a bridge for students"
+                src={heroImage?.imageUrl ?? 'https://placehold.co/600x500'}
+                alt={heroImage?.description ?? 'Illustration'}
                 width={600}
                 height={500}
                 className="rounded-xl mx-auto animate-float-up"
-                data-ai-hint="illustration handshake"
+                data-ai-hint={heroImage?.imageHint ?? 'illustration handshake'}
               />
             </div>
             <div className="text-center md:text-left">

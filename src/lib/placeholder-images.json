@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "hero",
-      "description": "Two people shaking hands, representing a trusted partnership in job searching.",
-      "imageUrl": "https://images.unsplash.com/photo-1521791136064-7986c2920216?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx0cnVzdHxlbnwwfHx8fDE3MDkyMDIyOTV8MA&ixlib=rb-4.0.3&q=80&w=1080",
-      "imageHint": "trust partnership"
+      "description": "An illustration of a handshake forming a bridge for students to cross, symbolizing a trusted pathway to opportunities.",
+      "imageUrl": "https://placehold.co/600x500/e0f2fe/0c4a6e?text=Illustration+of+students%0Acrossing+a+handshake+bridge",
+      "imageHint": "illustration handshake bridge"
     },
     {
       "id": "hero-landing",
