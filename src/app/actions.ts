@@ -4,15 +4,9 @@ import { z } from 'zod';
 import { runComprehensiveAnalysis, type ComprehensiveAnalysisOutput } from '@/ai/flows/comprehensive-job-analysis';
 import { extractTextFromImage } from '@/ai/flows/extract-text-from-image';
 
-const formSchema = z
-  .object({
-    jobPostingImage: z.string().optional(),
-    jobDescription: z.string(),
-  })
-  .refine(data => data.jobDescription || data.jobPostingImage, {
-    message: 'Either a job description or an image is required.',
-    path: ['jobDescription'],
-  });
+const formSchema = z.object({
+  jobPostingImage: z.string().min(1, { message: 'Please upload a job posting file (image or PDF).' }),
+});
 
 export type VerificationResult = {
   analysis?: ComprehensiveAnalysisOutput;
@@ -34,12 +28,12 @@ export async function verifyJobPosting(
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.issues,
-      message: 'Validation failed. Please check your inputs.',
+      message: 'Validation failed. Please upload a file.',
     };
   }
 
   const data = validatedFields.data;
-  let jobDescription = data.jobDescription;
+  let jobDescription: string | undefined;
   let ocrText: string | undefined;
 
   try {
@@ -57,7 +51,7 @@ export async function verifyJobPosting(
 
     if (!jobDescription) {
       return {
-        message: 'Could not extract text from image and no job description was provided.',
+        message: 'Could not extract text from the uploaded file. Please try a clearer image or PDF.',
       };
     }
     

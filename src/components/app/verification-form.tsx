@@ -6,16 +6,20 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { VerificationResults } from './verification-results';
-import React, { useState, useEffect, useRef, useActionState } from 'react';
-import { Paperclip } from 'lucide-react';
+import React, { useState, useActionState } from 'react';
+import { Paperclip, Upload } from 'lucide-react';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full" disabled={pending}>
-      {pending ? 'Analyzing...' : 'Verify Job Posting'}
+      {pending ? 'Analyzing...' : (
+        <>
+          <Upload className="mr-2 h-4 w-4" />
+          Verify Job Posting
+        </>
+      )}
     </Button>
   );
 }
@@ -25,14 +29,6 @@ export function VerificationForm() {
   const [state, formAction] = useActionState(verifyJobPosting, initialState);
   const [imageDataUri, setImageDataUri] = useState('');
   const [imageName, setImageName] = useState('');
-
-  const jobDescriptionRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (state.result?.ocrText && jobDescriptionRef.current) {
-      jobDescriptionRef.current.value = state.result.ocrText;
-    }
-  }, [state.result?.ocrText]);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -53,23 +49,23 @@ export function VerificationForm() {
           <form action={formAction} className="grid gap-6">
             <input type="hidden" name="jobPostingImage" value={imageDataUri} />
 
-            <div className="grid gap-2">
+            <div className="grid gap-3">
               <Label htmlFor="job-posting-image-upload" className="text-lg font-semibold">
                 Upload Job Posting (Image or PDF)
               </Label>
+               <p className="text-sm text-muted-foreground -mt-2">
+                Upload a screenshot or PDF of the job posting for AI analysis.
+              </p>
               <div className="flex items-center gap-4">
                 <label
                   htmlFor="job-posting-image-upload"
-                  className="cursor-pointer flex items-center gap-2"
+                  className="cursor-pointer flex-grow"
                 >
-                  <Button variant="outline" asChild>
-                    <div>
-                      <Paperclip />
-                      Choose File
-                    </div>
-                  </Button>
+                  <div className="flex items-center gap-2 border-2 border-dashed rounded-lg p-4 justify-center text-muted-foreground hover:bg-muted/50 hover:border-primary transition-colors">
+                     <Paperclip />
+                      <span>{imageName || 'Click to choose a file'}</span>
+                  </div>
                 </label>
-                {imageName && <p className="text-sm text-muted-foreground">{imageName}</p>}
               </div>
 
               <Input
@@ -79,34 +75,7 @@ export function VerificationForm() {
                 accept="image/*,application/pdf"
                 onChange={handleImageChange}
                 className="sr-only"
-              />
-              <p className="text-sm text-muted-foreground">
-                If a file is uploaded, its text will be used for analysis.
-              </p>
-            </div>
-
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">Or</span>
-              </div>
-            </div>
-
-            <div className="grid gap-2">
-              <Label htmlFor="jobDescription" className="text-lg font-semibold">
-                Job Description
-              </Label>
-              <Textarea
-                ref={jobDescriptionRef}
-                id="jobDescription"
-                name="jobDescription"
-                placeholder="Paste the full job description here, or upload a file above."
-                className="min-h-[150px]"
-                defaultValue={
-                  'Data Analyst Intern. Pay a small onboarding fee to receive your offer letter. Guaranteed high salary for freshers.'
-                }
+                required
               />
             </div>
             
