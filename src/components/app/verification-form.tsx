@@ -22,7 +22,7 @@ function SubmitButton() {
 }
 
 export function VerificationForm() {
-  const initialState: VerificationState = { result: {} };
+  const initialState: VerificationState = { result: undefined };
   const [state, formAction] = useActionState(verifyJobPosting, initialState);
   const [imageDataUri, setImageDataUri] = useState('');
   const [imageName, setImageName] = useState('');
@@ -112,7 +112,7 @@ export function VerificationForm() {
               />
             </div>
 
-            <Accordion type="single" collapsible className="w-full">
+            <Accordion type="single" collapsible className="w-full" defaultValue="company-details">
               <AccordionItem value="company-details">
                 <AccordionTrigger className="text-lg font-semibold">Company Details</AccordionTrigger>
                 <AccordionContent className="grid gap-4 pt-4">

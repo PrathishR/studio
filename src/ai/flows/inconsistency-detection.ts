@@ -1,4 +1,3 @@
-// src/ai/flows/inconsistency-detection.ts
 'use server';
 
 /**
@@ -24,10 +23,10 @@ export type InconsistencyDetectionInput = z.infer<typeof InconsistencyDetectionI
 
 const InconsistencyDetectionOutputSchema = z.object({
   locationConsistency: z
-    .boolean() 
+    .boolean()
     .describe('Whether the location information is consistent across sources.'),
   contactConsistency: z
-    .boolean() 
+    .boolean()
     .describe('Whether the contact information is consistent across sources.'),
   reputationConsistency: z
     .boolean()
@@ -64,19 +63,14 @@ const detectInconsistenciesPrompt = ai.definePrompt({
 
   Summarize any inconsistencies found and assess the overall risk level.
   Also, assign an appropriate trust score penalty (0-100) based on the severity of the inconsistencies.
-  Location Consistency: 
-  Contact Consistency:
-  Reputation Consistency:
-  Inconsistencies Found:
-  Trust Score Penalty:
   
   Return the result in JSON format:
   {
-    locationConsistency: boolean,
-    contactConsistency: boolean,
-    reputationConsistency: boolean,
-    inconsistenciesFound: string,
-    trustScorePenalty: number
+    "locationConsistency": boolean,
+    "contactConsistency": boolean,
+    "reputationConsistency": boolean,
+    "inconsistenciesFound": "string",
+    "trustScorePenalty": number
   }`,
 });
 

@@ -58,7 +58,7 @@ export function VerificationResults({ state }: { state: VerificationState }) {
           {state.errors && (
             <ul className="list-disc pl-5 mt-2">
               {state.errors.map((error, i) => (
-                <li key={i}>{error.path.join('.')} - {error.message}</li>
+                <li key={i}>{`${error.path.join('.')} - ${error.message}`}</li>
               ))}
             </ul>
           )}
@@ -67,7 +67,7 @@ export function VerificationResults({ state }: { state: VerificationState }) {
     );
   }
 
-  if (!state.result) {
+  if (!state.result?.trustScore) {
     return null; // Initial state before submission
   }
   
