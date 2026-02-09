@@ -52,12 +52,12 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <Image
-                src="https://picsum.photos/seed/handshake/600/500"
-                alt="Handshake between a student and an HR professional"
+                src="https://placehold.co/600x500/111827/FFFFFF?text=Illustration+of+students%0Acrossing+a+handshake+bridge"
+                alt="Illustration of a handshake forming a bridge for students"
                 width={600}
                 height={500}
                 className="rounded-xl mx-auto animate-float-up"
-                data-ai-hint="handshake agreement"
+                data-ai-hint="illustration handshake"
               />
             </div>
             <div className="text-center md:text-left">
