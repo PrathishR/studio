@@ -20,12 +20,12 @@ function LoginComponent() {
   const redirectPath = isStudent ? '/verify' : '/dashboard/hr';
 
   return (
-    <div className="flex flex-col min-h-screen bg-gradient-to-b from-[#0c1222] to-background">
-      <header className="sticky top-0 z-50 w-full bg-background/30 backdrop-blur-lg border-b border-white/10">
+    <div className="flex flex-col min-h-screen bg-background">
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-card">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2" prefetch={false}>
             <Logo className="h-8 w-8 text-primary" />
-            <span className="text-xl font-bold text-white">TrustLink</span>
+            <span className="text-xl font-bold text-foreground">TrustLink</span>
           </Link>
         </div>
       </header>
@@ -51,7 +51,7 @@ function LoginComponent() {
             </div>
             <div className="mt-4 text-center text-sm">
               {isStudent ? "Don't have an account? " : "Need access? "}
-              <Link href="#" className="underline">
+              <Link href="#" className="underline text-primary">
                 {isStudent ? 'Sign up' : 'Contact us'}
               </Link>
             </div>
