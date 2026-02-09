@@ -1,14 +1,14 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
-import { type VerificationState } from '@/app/actions';
+import { type StudentVerificationState } from '@/app/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TrustScoreGauge } from './trust-score-gauge';
 import { ResultCard } from './result-card';
 import { AlertTriangle, Briefcase, CheckCircle, Linkedin, UserCheck, XCircle } from 'lucide-react';
 
-export function VerificationResults({ state }: { state: VerificationState }) {
+export function VerificationResults({ state }: { state: StudentVerificationState }) {
   const { pending } = useFormStatus();
 
   if (pending) {

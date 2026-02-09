@@ -1,7 +1,7 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
-import { verifyJobPosting, type VerificationState } from '@/app/actions';
+import { verifyJobPosting, type StudentVerificationState } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -25,7 +25,7 @@ function SubmitButton() {
 }
 
 export function VerificationForm() {
-  const initialState: VerificationState = { result: undefined };
+  const initialState: StudentVerificationState = { result: undefined };
   const [state, formAction] = useActionState(verifyJobPosting, initialState);
   const [imageDataUri, setImageDataUri] = useState('');
   const [imageName, setImageName] = useState('');
