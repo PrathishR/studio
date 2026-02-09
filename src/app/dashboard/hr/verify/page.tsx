@@ -92,7 +92,14 @@ export default function VerifyHrAccountPage() {
                   <AlertTitle>
                     {state.result?.isVerified ? 'Verification Success' : 'Verification Failed'}
                   </AlertTitle>
-                  <AlertDescription>{state.result?.verificationDetails || state.message}</AlertDescription>
+                  <AlertDescription>
+                    {state.result?.isVerified
+                      ? (state.result.verificationDetails || state.message)
+                      : 'The company details are not correct.'}
+                    {state.result && !state.result.isVerified && state.result.verificationDetails && (
+                      <p className="mt-2 text-xs text-muted-foreground"><strong>Reason:</strong> {state.result.verificationDetails}</p>
+                    )}
+                  </AlertDescription>
                 </Alert>
               </div>
             )}
