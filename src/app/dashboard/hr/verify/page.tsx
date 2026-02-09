@@ -18,7 +18,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
+    <Button type="submit" className="w-full" disabled={pending} suppressHydrationWarning>
       {pending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -67,15 +67,15 @@ export default function VerifyHrAccountPage() {
             <form action={formAction} className="grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="companyName">Company Name</Label>
-                <Input id="companyName" name="companyName" type="text" placeholder="Your Company LLC" required />
+                <Input id="companyName" name="companyName" type="text" placeholder="Your Company LLC" required suppressHydrationWarning />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="companyId">Company ID (CIN/GSTIN)</Label>
-                <Input id="companyId" name="companyId" type="text" placeholder="e.g., L21091KA2019OPC121517" required />
+                <Input id="companyId" name="companyId" type="text" placeholder="e.g., L21091KA2019OPC121517" required suppressHydrationWarning />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="phoneNumber">Company Phone Number</Label>
-                <Input id="phoneNumber" name="phoneNumber" type="tel" placeholder="+91 xxxxx xxxxx" required />
+                <Input id="phoneNumber" name="phoneNumber" type="tel" placeholder="+91 xxxxx xxxxx" required suppressHydrationWarning />
               </div>
 
               <SubmitButton />

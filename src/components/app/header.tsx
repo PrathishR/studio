@@ -29,7 +29,7 @@ export function Header() {
           <div className="flex flex-1 items-center justify-end">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                <Button variant="ghost" className="relative h-8 w-8 rounded-full" suppressHydrationWarning>
                   <Avatar className="h-8 w-8">
                     <AvatarImage src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="User" />
                     <AvatarFallback>U</AvatarFallback>
