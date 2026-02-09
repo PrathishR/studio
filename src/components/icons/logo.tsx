@@ -14,7 +14,8 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       {...props}
     >
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-      <path d="m9 12 2 2 4-4" />
+      <circle cx="12" cy="11.5" r="3.5" />
+      <path d="m14.5 14.5 2.5 2.5" />
     </svg>
   );
 }
