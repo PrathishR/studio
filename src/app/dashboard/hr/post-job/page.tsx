@@ -40,14 +40,14 @@ export default function PostJobPage() {
             <form onSubmit={handleSubmit} className="grid gap-6">
               <div className="grid gap-2">
                 <Label htmlFor="job-title">Job Title</Label>
-                <Input id="job-title" type="text" placeholder="e.g., Software Engineer Intern" required />
+                <Input id="job-title" type="text" placeholder="e.g., Software Engineer Intern" required suppressHydrationWarning />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                  <div className="grid gap-2">
                     <Label htmlFor="job-type">Job Type</Label>
                     <Select required>
-                      <SelectTrigger id="job-type">
+                      <SelectTrigger id="job-type" suppressHydrationWarning>
                         <SelectValue placeholder="Select job type" />
                       </SelectTrigger>
                       <SelectContent>
@@ -59,21 +59,21 @@ export default function PostJobPage() {
                  </div>
                  <div className="grid gap-2">
                     <Label htmlFor="location">Location</Label>
-                    <Input id="location" type="text" placeholder="e.g., Mumbai, India or Remote" required />
+                    <Input id="location" type="text" placeholder="e.g., Mumbai, India or Remote" required suppressHydrationWarning />
                  </div>
               </div>
 
               <div className="grid gap-2">
                 <Label htmlFor="salary">Salary / Stipend</Label>
-                <Input id="salary" type="text" placeholder="e.g., ₹50,000/month or Competitive" required />
+                <Input id="salary" type="text" placeholder="e.g., ₹50,000/month or Competitive" required suppressHydrationWarning />
               </div>
 
               <div className="grid gap-2">
                 <Label htmlFor="description">Job Description</Label>
-                <Textarea id="description" placeholder="Describe the role, responsibilities, and requirements." required rows={6} />
+                <Textarea id="description" placeholder="Describe the role, responsibilities, and requirements." required rows={6} suppressHydrationWarning />
               </div>
 
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" suppressHydrationWarning>
                 Post Opportunity
               </Button>
             </form>
