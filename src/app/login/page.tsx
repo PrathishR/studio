@@ -2,12 +2,27 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/icons/logo';
+import { loginAction, type LoginState } from '@/app/auth-actions';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertTriangle, Loader2 } from 'lucide-react';
+
+function LoginSubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" className="w-full" disabled={pending}>
+      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+      Login
+    </Button>
+  );
+}
+
 
 function LoginComponent() {
   const searchParams = useSearchParams();
@@ -16,8 +31,10 @@ function LoginComponent() {
 
   const title = isStudent ? 'Student Login' : 'HR Login';
   const description = 'Enter your credentials to access your dashboard.';
-  const redirectPath = isStudent ? '/verify' : '/dashboard/hr';
-  const buttonText = 'Login';
+  const redirectPath = isStudent ? '/verify' : '#'; // HR login is handled by server action
+
+  const initialState: LoginState = {};
+  const [state, formAction] = useActionState(loginAction, initialState);
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -36,9 +53,8 @@ function LoginComponent() {
             <CardDescription>{description}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4">
-              {isStudent ? (
-                <>
+             {isStudent ? (
+                <div className="grid gap-4">
                   <div className="grid gap-2">
                     <Label htmlFor="aadhar">Aadhar Number</Label>
                     <Input id="aadhar" type="text" placeholder="xxxx xxxx xxxx" required suppressHydrationWarning />
@@ -47,23 +63,31 @@ function LoginComponent() {
                     <Label htmlFor="phone">Phone Number</Label>
                     <Input id="phone" type="tel" placeholder="+91 xxxxx xxxxx" required suppressHydrationWarning />
                   </div>
-                </>
+                   <Button asChild className="w-full">
+                    <Link href={redirectPath}>Login</Link>
+                  </Button>
+                </div>
               ) : (
-                <>
+                <form action={formAction} className="grid gap-4">
                   <div className="grid gap-2">
                     <Label htmlFor="email">Email ID</Label>
-                    <Input id="email" type="email" placeholder="hr@yourcompany.com" required suppressHydrationWarning />
+                    <Input id="email" name="email" type="email" placeholder="hr@yourcompany.com" required suppressHydrationWarning />
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="password">Password</Label>
-                    <Input id="password" type="password" required suppressHydrationWarning />
+                    <Input id="password" name="password" type="password" required suppressHydrationWarning />
                   </div>
-                </>
+
+                  {state?.message && !state.errors && (
+                    <Alert variant="destructive">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertTitle>Login Failed</AlertTitle>
+                      <AlertDescription>{state.message}</AlertDescription>
+                    </Alert>
+                  )}
+                  <LoginSubmitButton />
+                </form>
               )}
-              <Button asChild className="w-full">
-                <Link href={redirectPath}>{buttonText}</Link>
-              </Button>
-            </div>
              <div className="mt-4 text-center text-sm">
               {isStudent ? (
                  <Link href="/dashboard" className="underline text-primary">
