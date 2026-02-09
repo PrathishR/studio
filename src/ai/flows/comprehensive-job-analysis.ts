@@ -1,0 +1,135 @@
+'use server';
+/**
+ * @fileOverview A comprehensive, all-in-one flow for analyzing job postings.
+ *
+ * This flow consolidates multiple checks into a single AI call to avoid rate-limiting issues
+ * on free tiers. It performs red flag detection, recruiter identity verification,
+ * LinkedIn activity analysis, consistency validation, and calculates an overall trust score.
+ */
+
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+
+// Input Schema
+const ComprehensiveAnalysisInputSchema = z.object({
+  recruiterName: z.string().describe("The recruiter's name."),
+  recruiterEmail: z.string().describe('The email address of the recruiter.'),
+  recruiterLinkedInProfile: z.string().describe("The URL of the recruiter's LinkedIn profile."),
+  recruiterJobRole: z.string().describe("The recruiter's job role."),
+
+  companyName: z.string().describe("The company's name."),
+  companyWebsite: z.string().describe("The company's website URL."),
+  companyWebsiteAgeDays: z.number().describe('The age of the company website in days.'),
+  companyLinkedInProfile: z.string().describe("The URL of the company's LinkedIn profile."),
+  companyLinkedInActivitySummary: z
+    .string()
+    .describe("A summary of the company's recent LinkedIn activity, mentioning post types."),
+  gstCinRecordFound: z.boolean().describe('Whether a GST/CIN record was found for the company.'),
+
+  jobDescription: z.string().describe('The job description of the job posting.'),
+  jobPostLocation: z.string().describe('Office location mentioned in the job post.'),
+
+  websiteLocation: z.string().describe('Location mentioned on the company website.'),
+  linkedInLocation: z.string().describe("Location mentioned on the company's LinkedIn."),
+  phoneNumberIsAuthentic: z.boolean().describe('Whether the phone number is authentic.'),
+  knownComplaintPatterns: z.string().describe('Known complaint patterns related to the company.'),
+});
+export type ComprehensiveAnalysisInput = z.infer<typeof ComprehensiveAnalysisInputSchema>;
+
+// Output Schemas
+const RedFlagsOutputSchema = z.object({
+  redFlags: z
+    .array(
+      z.object({
+        flag: z.string().describe('The suspicious phrase found in the job description.'),
+        explanation: z.string().describe('An explanation of why the phrase is considered a red flag.'),
+      })
+    )
+    .describe('A list of red flags found in the job description.'),
+});
+
+const RecruiterIdentityOutputSchema = z.object({
+  isVerified: z.boolean().describe('Whether the recruiter identity is verified.'),
+  verificationDetails: z.string().describe('Details of the recruiter identity verification process.'),
+});
+
+const LinkedInActivityOutputSchema = z.object({
+  diversityScore: z.number().describe('A score indicating the diversity of LinkedIn activity (0-100, higher is more diverse).'),
+  analysisSummary: z.string().describe('A summary of the LinkedIn activity analysis, highlighting key observations.'),
+});
+
+const InconsistenciesOutputSchema = z.object({
+  locationConsistency: z.boolean().describe('Whether the location information is consistent across sources.'),
+  contactConsistency: z.boolean().describe('Whether the contact information is consistent across sources.'),
+  reputationConsistency: z.boolean().describe('Whether the reputation is consistent across sources.'),
+  inconsistenciesFound: z.string().describe('A summary of any inconsistencies found across the sources.'),
+  trustScorePenalty: z.number().describe('The penalty to apply to the trust score based on inconsistencies.'),
+});
+
+const ComprehensiveAnalysisOutputSchema = z.object({
+  trustScore: z.number().describe('The final calculated trust score for the job posting (0-100).'),
+  redFlags: RedFlagsOutputSchema,
+  recruiterIdentity: RecruiterIdentityOutputSchema,
+  linkedinActivity: LinkedInActivityOutputSchema,
+  inconsistencies: InconsistenciesOutputSchema,
+});
+export type ComprehensiveAnalysisOutput = z.infer<typeof ComprehensiveAnalysisOutputSchema>;
+
+// The exported analysis function
+export async function runComprehensiveAnalysis(
+  input: ComprehensiveAnalysisInput
+): Promise<ComprehensiveAnalysisOutput> {
+  return comprehensiveAnalysisFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'comprehensiveJobAnalysisPrompt',
+  input: { schema: ComprehensiveAnalysisInputSchema },
+  output: { schema: ComprehensiveAnalysisOutputSchema },
+  prompt: `You are a comprehensive AI job fraud detection expert. Your task is to analyze all aspects of a job posting and return a structured JSON object with your findings.
+
+You must perform the following five analysis tasks based on the provided data and return your complete analysis in the specified JSON format.
+
+1.  **AI-Generated Red Flags:** Read the job description and identify any suspicious phrases or scam indicators. For each, provide the flagged phrase and an explanation of why it is a red flag. Examples include requests for fees, guaranteed high salaries for freshers, or vague job details.
+
+2.  **Recruiter Identity Consistency Check:** Verify if the recruiter likely belongs to the company they claim to represent. Check if the recruiter's email domain matches the company's domain, if their LinkedIn profile shows a relevant job history, and if their job role is consistent with recruiting. Provide a boolean verification status and a detailed explanation of your reasoning.
+
+3.  **LinkedIn Activity Diversity Signal:** Analyze the provided summary of the company's LinkedIn activity. Assess the diversity of content (e.g., job posts vs. culture, events, products). Provide a content diversity score from 0-100 (where higher is more diverse) and a summary of your key observations.
+
+4.  **Location, Contact & Reputation Validation:** Compare the office location listed in the job post, the company website, and LinkedIn. Check for authenticity of the phone number and any mentioned complaint patterns. Determine if location, contact, and reputation are consistent. Summarize any inconsistencies found.
+
+5.  **Overall Trust Score Calculation:** Based on ALL the factors and signals from the analyses above (email domain, company age, records, recruiter profile age, job description red flags, identity consistency, LinkedIn activity, and validation checks), calculate a final, single trust score from 0 to 100. A lower score indicates a higher likelihood of fraud.
+
+Return a single JSON object containing all of these analyses.
+
+**Input Data:**
+- Recruiter Name: {{{recruiterName}}}
+- Recruiter Email: {{{recruiterEmail}}}
+- Recruiter LinkedIn Profile: {{{recruiterLinkedInProfile}}}
+- Recruiter Job Role: {{{recruiterJobRole}}}
+- Company Name: {{{companyName}}}
+- Company Website: {{{companyWebsite}}}
+- Company Website Age (days): {{{companyWebsiteAgeDays}}}
+- Company LinkedIn Profile: {{{companyLinkedInProfile}}}
+- Company LinkedIn Activity Summary: {{{companyLinkedInActivitySummary}}}
+- GST/CIN Record Found: {{{gstCinRecordFound}}}
+- Job Description: {{{jobDescription}}}
+- Job Post Location: {{{jobPostLocation}}}
+- Website Location: {{{websiteLocation}}}
+- LinkedIn Location: {{{linkedInLocation}}}
+- Phone Number is Authentic: {{{phoneNumberIsAuthentic}}}
+- Known Complaint Patterns: {{{knownComplaintPatterns}}}
+`,
+});
+
+const comprehensiveAnalysisFlow = ai.defineFlow(
+  {
+    name: 'comprehensiveAnalysisFlow',
+    inputSchema: ComprehensiveAnalysisInputSchema,
+    outputSchema: ComprehensiveAnalysisOutputSchema,
+  },
+  async input => {
+    const { output } = await prompt(input);
+    return output!;
+  }
+);

@@ -67,13 +67,14 @@ export function VerificationResults({ state }: { state: VerificationState }) {
     );
   }
 
-  if (!state.result?.trustScore) {
+  if (!state.result?.analysis) {
     return null; // Initial state before submission
   }
   
-  const { trustScore, redFlags, recruiterIdentity, linkedinActivity, inconsistencies } = state.result;
+  const { analysis } = state.result;
+  const { trustScore, redFlags, recruiterIdentity, linkedinActivity, inconsistencies } = analysis;
 
-  const score = trustScore?.trustScore ?? 0;
+  const score = trustScore ?? 0;
   const scoreColor = score < 40 ? 'text-destructive' : score < 70 ? 'text-yellow-500' : 'text-green-500';
 
   return (

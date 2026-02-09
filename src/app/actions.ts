@@ -1,11 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import { detectRedFlags } from '@/ai/flows/ai-red-flag-detection';
-import { analyzeLinkedInActivity } from '@/ai/flows/linkedin-activity-analysis';
-import { verifyRecruiterIdentity } from '@/ai/flows/recruiter-identity-verification';
-import { detectInconsistencies } from '@/ai/flows/inconsistency-detection';
-import { calculateTrustScore } from '@/ai/flows/trust-score-calculation';
+import { runComprehensiveAnalysis, type ComprehensiveAnalysisOutput } from '@/ai/flows/comprehensive-job-analysis';
 import { extractTextFromImage } from '@/ai/flows/extract-text-from-image';
 
 const formSchema = z
@@ -19,11 +15,7 @@ const formSchema = z
   });
 
 export type VerificationResult = {
-  redFlags?: Awaited<ReturnType<typeof detectRedFlags>>;
-  linkedinActivity?: Awaited<ReturnType<typeof analyzeLinkedInActivity>>;
-  recruiterIdentity?: Awaited<ReturnType<typeof verifyRecruiterIdentity>>;
-  inconsistencies?: Awaited<ReturnType<typeof detectInconsistencies>>;
-  trustScore?: Awaited<ReturnType<typeof calculateTrustScore>>;
+  analysis?: ComprehensiveAnalysisOutput;
   ocrText?: string;
 };
 
@@ -82,52 +74,33 @@ export async function verifyJobPosting(
       contactNumber: '+91-9876543210',
     };
 
-    const [
-      redFlagsResult,
-      linkedinActivityResult,
-      recruiterIdentityResult,
-      inconsistenciesResult,
-    ] = await Promise.all([
-      detectRedFlags({ jobDescription: jobDescription }),
-      analyzeLinkedInActivity({ linkedInProfileUrl: exampleData.companyLinkedIn }),
-      verifyRecruiterIdentity({
-        recruiterName: exampleData.recruiterName,
-        companyName: exampleData.companyName,
-        email: exampleData.recruiterEmail,
-        linkedInProfile: exampleData.recruiterLinkedIn,
-        jobRole: exampleData.recruiterJobRole,
-      }),
-      detectInconsistencies({
-        jobPostDescription: jobDescription,
-        companyWebsite: exampleData.companyWebsite,
-        linkedInProfile: exampleData.companyLinkedIn,
-        jobPostLocation: exampleData.jobLocation,
-        contactNumber: exampleData.contactNumber,
-      }),
-    ]);
-
-    const trustScoreResult = await calculateTrustScore({
+    const analysisResult = await runComprehensiveAnalysis({
+      // Recruiter info
+      recruiterName: exampleData.recruiterName,
       recruiterEmail: exampleData.recruiterEmail,
-      companyWebsiteAgeDays: 14, // Mock data as in prompt example
+      recruiterLinkedInProfile: exampleData.recruiterLinkedIn,
+      recruiterJobRole: exampleData.recruiterJobRole,
+      // Company info
+      companyName: exampleData.companyName,
+      companyWebsite: exampleData.companyWebsite,
+      companyWebsiteAgeDays: 14, // Mock data
+      companyLinkedInProfile: exampleData.companyLinkedIn,
+      companyLinkedInActivitySummary: 'Company profile only posts job openings. No culture posts, no product updates. All posts in last 7 days only.', // Mock data
       gstCinRecordFound: false, // Mock data
-      recruiterLinkedInProfileAgeDays: 30, // Mock data
+      // Job info
       jobDescription: jobDescription,
-      companyLinkedInActivityDiversity: linkedinActivityResult.analysisSummary,
-      officeLocation: exampleData.jobLocation,
+      jobPostLocation: exampleData.jobLocation,
+      // Validation info
       websiteLocation: 'Delhi', // Mock data for inconsistency
       linkedInLocation: 'Remote - USA', // Mock data for inconsistency
-      phoneNumberAuthenticity: false, // Mock data
-      complaintPatterns: 'Multiple complaints found online regarding similar job posts.', // Mock data
+      phoneNumberIsAuthentic: false, // Mock data
+      knownComplaintPatterns: 'Multiple complaints found online regarding similar job posts.', // Mock data
     });
 
     return {
       message: 'Analysis complete.',
       result: {
-        redFlags: redFlagsResult,
-        linkedinActivity: linkedinActivityResult,
-        recruiterIdentity: recruiterIdentityResult,
-        inconsistencies: inconsistenciesResult,
-        trustScore: trustScoreResult,
+        analysis: analysisResult,
         ocrText: ocrText,
       },
     };
