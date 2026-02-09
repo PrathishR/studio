@@ -173,7 +173,7 @@ function runComprehensiveAnalysis(data: z.infer<typeof verificationSchema>): Ver
         recruiterIdentity,
         impersonationRisk,
         trustScoreImpact: scoreImpacts,
-        totalTrustAdjustment,
+        totalTrustAdjustment: totalAdjustment,
         redFlags,
         explanation,
         finalTrustScore,
