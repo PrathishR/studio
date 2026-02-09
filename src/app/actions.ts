@@ -51,7 +51,11 @@ export async function verifyJobPosting(
   let ocrText: string | undefined;
 
   try {
-    if (data.jobPostingImage && data.jobPostingImage.startsWith('data:image')) {
+    if (
+      data.jobPostingImage &&
+      (data.jobPostingImage.startsWith('data:image') ||
+        data.jobPostingImage.startsWith('data:application/pdf'))
+    ) {
       const ocrResult = await extractTextFromImage({ imageDataUri: data.jobPostingImage });
       if (ocrResult.text) {
         jobDescription = ocrResult.text;
@@ -129,6 +133,12 @@ export async function verifyJobPosting(
     };
   } catch (error) {
     console.error('AI verification failed:', error);
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+    if (errorMessage.includes('API key not valid')) {
+       return {
+        message: 'The AI analysis failed. Your Google AI API key is missing or invalid. Please add a valid GEMINI_API_KEY to your .env.local file.',
+      };
+    }
     return {
       message: 'An error occurred during verification. Please try again.',
     };

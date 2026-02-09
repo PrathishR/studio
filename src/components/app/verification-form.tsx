@@ -55,7 +55,7 @@ export function VerificationForm() {
 
             <div className="grid gap-2">
               <Label htmlFor="job-posting-image-upload" className="text-lg font-semibold">
-                Upload Job Posting Image (Optional)
+                Upload Job Posting (Image or PDF)
               </Label>
               <div className="flex items-center gap-4">
                 <label
@@ -76,12 +76,12 @@ export function VerificationForm() {
                 id="job-posting-image-upload"
                 name="job_posting_image_file"
                 type="file"
-                accept="image/*"
+                accept="image/*,application/pdf"
                 onChange={handleImageChange}
                 className="sr-only"
               />
               <p className="text-sm text-muted-foreground">
-                If an image is uploaded, its text will be used for analysis.
+                If a file is uploaded, its text will be used for analysis.
               </p>
             </div>
 
@@ -102,7 +102,7 @@ export function VerificationForm() {
                 ref={jobDescriptionRef}
                 id="jobDescription"
                 name="jobDescription"
-                placeholder="Paste the full job description here, or upload an image above."
+                placeholder="Paste the full job description here, or upload a file above."
                 className="min-h-[150px]"
                 defaultValue={
                   'Data Analyst Intern. Pay a small onboarding fee to receive your offer letter. Guaranteed high salary for freshers.'
