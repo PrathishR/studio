@@ -3,27 +3,28 @@
 import { z } from 'zod';
 import { runComprehensiveAnalysis, type ComprehensiveAnalysisOutput } from '@/ai/flows/comprehensive-job-analysis';
 import { extractTextFromImage } from '@/ai/flows/extract-text-from-image';
+import { verifyCompany, type VerifyCompanyOutput } from '@/ai/flows/verify-company-flow';
 
-const formSchema = z.object({
+const studentFormSchema = z.object({
   jobPostingImage: z.string().min(1, { message: 'Please upload a job posting file (image or PDF).' }),
 });
 
-export type VerificationResult = {
+export type StudentVerificationResult = {
   analysis?: ComprehensiveAnalysisOutput;
   ocrText?: string;
 };
 
-export type VerificationState = {
+export type StudentVerificationState = {
   message?: string;
   errors?: z.ZodIssue[];
-  result?: VerificationResult;
+  result?: StudentVerificationResult;
 };
 
 export async function verifyJobPosting(
-  prevState: VerificationState,
+  prevState: StudentVerificationState,
   formData: FormData
-): Promise<VerificationState> {
-  const validatedFields = formSchema.safeParse(Object.fromEntries(formData.entries()));
+): Promise<StudentVerificationState> {
+  const validatedFields = studentFormSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
     return {
@@ -111,5 +112,65 @@ export async function verifyJobPosting(
     return {
       message: `An error occurred during verification: ${errorMessage}`,
     };
+  }
+}
+
+
+// HR Verification Action
+const hrFormSchema = z.object({
+  companyName: z.string().min(3, { message: 'Company name is required.' }),
+  companyId: z.string().min(15, { message: 'A valid CIN or GSTIN is required.' }),
+  phoneNumber: z.string().min(10, { message: 'A valid phone number is required.' }),
+});
+
+
+export type HrVerificationState = {
+  message?: string;
+  errors?: z.ZodIssue[];
+  result?: VerifyCompanyOutput;
+};
+
+
+export async function verifyHrCompanyAction(
+  prevState: HrVerificationState,
+  formData: FormData
+): Promise<HrVerificationState> {
+  const validatedFields = hrFormSchema.safeParse(Object.fromEntries(formData.entries()));
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.issues,
+      message: 'Validation failed. Please check your inputs.',
+    };
+  }
+  
+  const { companyName, companyId } = validatedFields.data;
+
+  try {
+    const verificationResult = await verifyCompany({
+      companyName,
+      companyId,
+    });
+    
+    if (verificationResult.isVerified) {
+       // In a real app, you would now update the user's document in Firestore.
+       // e.g., await updateDoc(doc(db, 'users', userId), { isVerified: true });
+      return {
+        message: 'Verification successful!',
+        result: verificationResult,
+      };
+    } else {
+       return {
+        message: 'Verification failed.',
+        result: verificationResult,
+      };
+    }
+
+  } catch (error) {
+    console.error('Company verification failed:', error);
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+     return {
+        message: `An error occurred during verification: ${errorMessage}`,
+      };
   }
 }
