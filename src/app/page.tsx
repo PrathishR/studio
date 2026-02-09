@@ -34,7 +34,7 @@ export default function Home() {
             <div>
               <Image
                 src={heroImage?.imageUrl ?? 'https://placehold.co/600x500'}
-                alt={heroImage?.description ?? 'A professional handshake between two people, symbolizing a trusted connection.'}
+                alt={heroImage?.description ?? 'A professional handshake symbolizing a successful job connection.'}
                 width={600}
                 height={500}
                 className="rounded-xl mx-auto animate-float-up"
