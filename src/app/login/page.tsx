@@ -41,22 +41,22 @@ function LoginComponent() {
                 <>
                   <div className="grid gap-2">
                     <Label htmlFor="aadhar">Aadhar Number</Label>
-                    <Input id="aadhar" type="text" placeholder="xxxx xxxx xxxx" required />
+                    <Input id="aadhar" type="text" placeholder="xxxx xxxx xxxx" required suppressHydrationWarning />
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" type="tel" placeholder="+91 xxxxx xxxxx" required />
+                    <Input id="phone" type="tel" placeholder="+91 xxxxx xxxxx" required suppressHydrationWarning />
                   </div>
                 </>
               ) : (
                 <>
                   <div className="grid gap-2">
                     <Label htmlFor="email">Email ID</Label>
-                    <Input id="email" type="email" placeholder="hr@yourcompany.com" required />
+                    <Input id="email" type="email" placeholder="hr@yourcompany.com" required suppressHydrationWarning />
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="password">Password</Label>
-                    <Input id="password" type="password" required />
+                    <Input id="password" type="password" required suppressHydrationWarning />
                   </div>
                 </>
               )}
