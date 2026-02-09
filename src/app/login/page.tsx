@@ -13,11 +13,13 @@ function LoginComponent() {
   const searchParams = useSearchParams();
   const role = searchParams.get('role') || 'student';
   const isStudent = role === 'student';
-  const title = isStudent ? 'Student Login' : 'HR Login';
+
+  const title = isStudent ? 'Student Login' : 'HR Registration (Step 1/2)';
   const description = isStudent
     ? 'Enter your credentials to access your dashboard.'
-    : 'Enter your credentials to manage job postings.';
-  const redirectPath = isStudent ? '/verify' : '/dashboard/hr';
+    : 'Provide your personal details to begin registration.';
+  const redirectPath = isStudent ? '/verify' : '/dashboard/hr/create-account';
+  const buttonText = isStudent ? 'Login' : 'Next Step';
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -37,22 +39,40 @@ function LoginComponent() {
           </CardHeader>
           <CardContent>
             <div className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="aadhar">Aadhar Number</Label>
-                <Input id="aadhar" type="text" placeholder="xxxx xxxx xxxx" required defaultValue={isStudent ? "1234 5678 9012" : "2109 8765 4321"} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="phone">Phone Number</Label>
-                <Input id="phone" type="tel" placeholder="+91 xxxxx xxxxx" required defaultValue={isStudent ? "+91 98765 43210" : "+91 87654 32109"} />
-              </div>
+              {isStudent ? (
+                <>
+                  <div className="grid gap-2">
+                    <Label htmlFor="aadhar">Aadhar Number</Label>
+                    <Input id="aadhar" type="text" placeholder="xxxx xxxx xxxx" required />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input id="phone" type="tel" placeholder="+91 xxxxx xxxxx" required />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="grid gap-2">
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input id="name" type="text" placeholder="John Doe" required />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="email">Email ID</Label>
+                    <Input id="email" type="email" placeholder="hr@yourcompany.com" required />
+                  </div>
+                   <div className="grid gap-2">
+                    <Label htmlFor="aadhar">Aadhar Number</Label>
+                    <Input id="aadhar" type="text" placeholder="xxxx xxxx xxxx" required />
+                  </div>
+                </>
+              )}
               <Button asChild className="w-full">
-                <Link href={redirectPath}>Login</Link>
+                <Link href={redirectPath}>{buttonText}</Link>
               </Button>
             </div>
             <div className="mt-4 text-center text-sm">
-              {isStudent ? "Don't have an account? " : "Need access? "}
-              <Link href="#" className="underline text-primary">
-                {isStudent ? 'Sign up' : 'Contact us'}
+              <Link href="/dashboard" className="underline text-primary">
+                Back to role selection
               </Link>
             </div>
           </CardContent>
