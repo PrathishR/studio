@@ -1,3 +1,4 @@
+
 import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -86,11 +87,8 @@ export default function Home() {
           <nav className="hidden md:flex items-center gap-6">
           </nav>
           <div className="flex items-center gap-4">
-            <Button variant="ghost" asChild className="text-white hover:bg-white/10">
-              <Link href="/login">Login</Link>
-            </Button>
             <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
-              <Link href="/register">Register</Link>
+              <Link href="/dashboard">Get Started</Link>
             </Button>
           </div>
         </div>
@@ -121,7 +119,7 @@ export default function Home() {
               <h2 className="text-3xl md:text-4xl font-bold text-white">Ready to Secure Your Future?</h2>
               <p className="mt-4 text-muted-foreground">Join TrustLink today and step into a world of verified, scam-free job opportunities. Your dream job is waiting.</p>
               <Button size="lg" asChild className="mt-8">
-                  <Link href="/register">Sign Up for Free</Link>
+                  <Link href="/dashboard">Sign Up for Free</Link>
               </Button>
             </div>
         </section>
@@ -157,10 +155,7 @@ export default function Home() {
                     <h4 className="font-semibold text-white">Get Started</h4>
                     <div className="mt-4 flex gap-2">
                       <Button asChild size="sm">
-                        <Link href="/register">Register</Link>
-                      </Button>
-                       <Button asChild size="sm" variant="secondary">
-                        <Link href="/login">Login</Link>
+                        <Link href="/dashboard">Get Started</Link>
                       </Button>
                     </div>
                 </div>
