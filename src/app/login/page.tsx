@@ -14,12 +14,10 @@ function LoginComponent() {
   const role = searchParams.get('role') || 'student';
   const isStudent = role === 'student';
 
-  const title = isStudent ? 'Student Login' : 'HR Registration (Step 1/2)';
-  const description = isStudent
-    ? 'Enter your credentials to access your dashboard.'
-    : 'Provide your personal details to begin registration.';
-  const redirectPath = isStudent ? '/verify' : '/dashboard/hr/create-account';
-  const buttonText = isStudent ? 'Login' : 'Next Step';
+  const title = isStudent ? 'Student Login' : 'HR Login';
+  const description = 'Enter your credentials to access your dashboard.';
+  const redirectPath = isStudent ? '/verify' : '/dashboard/hr';
+  const buttonText = 'Login';
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -53,16 +51,12 @@ function LoginComponent() {
               ) : (
                 <>
                   <div className="grid gap-2">
-                    <Label htmlFor="name">Full Name</Label>
-                    <Input id="name" type="text" placeholder="John Doe" required />
-                  </div>
-                  <div className="grid gap-2">
                     <Label htmlFor="email">Email ID</Label>
                     <Input id="email" type="email" placeholder="hr@yourcompany.com" required />
                   </div>
-                   <div className="grid gap-2">
-                    <Label htmlFor="aadhar">Aadhar Number</Label>
-                    <Input id="aadhar" type="text" placeholder="xxxx xxxx xxxx" required />
+                  <div className="grid gap-2">
+                    <Label htmlFor="password">Password</Label>
+                    <Input id="password" type="password" required />
                   </div>
                 </>
               )}
@@ -70,10 +64,19 @@ function LoginComponent() {
                 <Link href={redirectPath}>{buttonText}</Link>
               </Button>
             </div>
-            <div className="mt-4 text-center text-sm">
-              <Link href="/dashboard" className="underline text-primary">
-                Back to role selection
-              </Link>
+             <div className="mt-4 text-center text-sm">
+              {isStudent ? (
+                 <Link href="/dashboard" className="underline text-primary">
+                    Back to role selection
+                 </Link>
+              ) : (
+                <p>
+                  Don&apos;t have an account?{' '}
+                  <Link href="/register?role=hr" className="underline text-primary">
+                    Register
+                  </Link>
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>
