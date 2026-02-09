@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { verifyJobPosting, type VerificationState } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { VerificationResults } from './verification-results';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useActionState } from 'react';
 import { Paperclip } from 'lucide-react';
 
 function SubmitButton() {
@@ -23,7 +23,7 @@ function SubmitButton() {
 
 export function VerificationForm() {
   const initialState: VerificationState = { result: {} };
-  const [state, formAction] = useFormState(verifyJobPosting, initialState);
+  const [state, formAction] = useActionState(verifyJobPosting, initialState);
   const [imageDataUri, setImageDataUri] = useState('');
   const [imageName, setImageName] = useState('');
 
