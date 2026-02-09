@@ -26,6 +26,14 @@ export function Header() {
             <Logo className="h-7 w-7 text-primary" />
             <span className="text-xl font-bold text-primary">TrustLink</span>
           </Link>
+          <nav className="hidden md:flex items-center gap-4 text-sm font-medium">
+             <Link
+              href="/jobs"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Jobs
+            </Link>
+          </nav>
           <div className="flex flex-1 items-center justify-end">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

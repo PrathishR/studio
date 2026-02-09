@@ -1,6 +1,7 @@
 'use server';
 
 import { z } from 'zod';
+import { addJob } from '@/lib/jobs';
 
 // --- Student Verification Logic ---
 
@@ -192,5 +193,63 @@ export async function verifyHrCompanyAction(
       message: 'Verification failed.',
       result: verificationResult,
     };
+  }
+}
+
+// --- HR Job Posting Logic ---
+
+const postJobFormSchema = z.object({
+  jobTitle: z.string().min(3, { message: 'Job title is required.' }),
+  companyName: z.string().min(2, { message: 'Company name is required.' }),
+  jobType: z.enum(['internship', 'full-time', 'part-time']),
+  location: z.string().min(2, { message: 'Location is required.' }),
+  salary: z.string().min(1, { message: 'Salary information is required.' }),
+  description: z.string().min(20, { message: 'Description must be at least 20 characters.' }),
+});
+
+export type PostJobState = {
+  message?: string;
+  errors?: z.ZodIssue[];
+  result?: { success: boolean };
+};
+
+export async function postJobAction(
+  prevState: PostJobState,
+  formData: FormData
+): Promise<PostJobState> {
+  const validatedFields = postJobFormSchema.safeParse({
+    jobTitle: formData.get('job-title'),
+    companyName: formData.get('company-name'),
+    jobType: formData.get('job-type'),
+    location: formData.get('location'),
+    salary: formData.get('salary'),
+    description: formData.get('description'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.issues,
+      message: 'Validation failed. Please check your inputs.',
+    };
+  }
+
+  try {
+    addJob({
+      title: validatedFields.data.jobTitle,
+      companyName: validatedFields.data.companyName,
+      type: validatedFields.data.jobType as 'internship' | 'full-time' | 'part-time',
+      location: validatedFields.data.location,
+      salary: validatedFields.data.salary,
+      description: validatedFields.data.description,
+    });
+    return {
+      message: 'Job posted successfully!',
+      result: { success: true }
+    };
+  } catch (e: any) {
+    return {
+      message: `An error occurred: ${e.message}`,
+      result: { success: false }
+    }
   }
 }
