@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "hero",
-      "description": "A professional handshake symbolizing a successful job connection.",
-      "imageUrl": "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=600&h=500&fit=crop&q=80",
-      "imageHint": "handshake business"
+      "description": "A high-quality photograph of a professional handshake that properly represents the connection between a student and an HR representative.",
+      "imageUrl": "https://images.unsplash.com/photo-1543269865-cbf427effbad?w=600&h=500&fit=crop&q=80",
+      "imageHint": "student handshake"
     },
     {
       "id": "hero-landing",
