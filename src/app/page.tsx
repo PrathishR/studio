@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -51,12 +52,12 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <Image
-                src="https://picsum.photos/seed/girl-laptop/600/500"
-                alt="Student at a laptop giving a thumbs up"
+                src="https://picsum.photos/seed/handshake/600/500"
+                alt="Handshake between a student and an HR professional"
                 width={600}
                 height={500}
                 className="rounded-xl mx-auto animate-float-up"
-                data-ai-hint="flat illustration student laptop"
+                data-ai-hint="handshake agreement"
               />
             </div>
             <div className="text-center md:text-left">
