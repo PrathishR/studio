@@ -66,45 +66,49 @@ function runComprehensiveAnalysis(data: z.infer<typeof verificationSchema>): Ver
         companyStatus: 'Not Found' as 'Active' | 'Inactive' | 'Not Found',
     };
     if (data.cin && (data.cin.startsWith('L') || data.cin.startsWith('U')) && data.cin.length === 21) {
+        // For this demo, any valid CIN format is considered 'Active'
         mcaData.companyStatus = 'Active';
     }
 
     // 1. Company (MCA) Scoring
     if (mcaData.companyStatus === 'Active') {
-        scoreImpacts.companyVerification = 25;
-        explanation += 'Company found and active in MCA registry. ';
-    } else {
+        scoreImpacts.companyVerification = 25; // Score between +20 and +30
+        explanation += 'Company found and active in MCA registry, indicating legal existence. ';
+    } else if (data.cin) {
         scoreImpacts.companyVerification = -20;
-        redFlags.push('Company not found or invalid CIN in MCA registry.');
-        explanation += 'Company could not be verified in official records. ';
+        redFlags.push('Company CIN provided but not found or inactive in MCA registry.');
+        explanation += 'Company could not be verified as active in official records. ';
+    } else {
+         scoreImpacts.companyVerification = -10; // Less penalty if no CIN is provided at all
+         explanation += 'No CIN provided for official company verification. ';
     }
 
     // 2 & 3. Email Domain Scoring
-    const emailDomain = data.recruiterEmail.split('@')[1];
-    const publicDomains = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com'];
+    const emailDomain = data.recruiterEmail.split('@')[1].toLowerCase();
+    const publicDomains = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'aol.com'];
     if (publicDomains.includes(emailDomain)) {
         scoreImpacts.emailDomainCheck = -30;
-        redFlags.push('Recruiter is using a public email provider (e.g., gmail.com).');
-        explanation += 'Using a public email is a major red flag for professional communication. ';
+        redFlags.push('Recruiter is using a public email provider (e.g., gmail.com). This is a major red flag.');
+        explanation += 'Using a public email is highly unprofessional and a common tactic in job scams. ';
     } else {
         if (data.companyWebsite) {
             try {
-                const companyDomain = new URL(data.companyWebsite).hostname.replace('www.', '');
-                if (emailDomain.toLowerCase() === companyDomain.toLowerCase()) {
-                    scoreImpacts.emailDomainCheck = 28;
-                    explanation += 'Recruiter email domain perfectly matches the company website. ';
+                const companyDomain = new URL(data.companyWebsite).hostname.replace('www.', '').toLowerCase();
+                if (emailDomain === companyDomain) {
+                    scoreImpacts.emailDomainCheck = 28; // Score between +25 and +30
+                    explanation += 'Recruiter email domain perfectly matches the company website, a strong positive signal. ';
                 } else {
-                    scoreImpacts.emailDomainCheck = 15;
-                    redFlags.push('Recruiter email domain (business) does not match company website domain.');
-                    explanation += 'Email domain is a business domain but does not match the company website. ';
+                    scoreImpacts.emailDomainCheck = 15; // Partial mismatch
+                    redFlags.push('Recruiter email domain does not match the company website domain.');
+                    explanation += 'Email is a business domain but does not match the company website, suggesting a possible subsidiary or impersonation. ';
                 }
             } catch (e) {
                  scoreImpacts.emailDomainCheck = 10;
-                 explanation += 'Recruiter is using a custom domain, but website URL was invalid. ';
+                 explanation += 'Recruiter is using a custom domain, but the provided company website URL was invalid. ';
             }
         } else {
             scoreImpacts.emailDomainCheck = 10;
-            explanation += 'Recruiter is using a business email domain. ';
+            explanation += 'Recruiter is using a business email domain, but no company website was provided for comparison. ';
         }
     }
 
@@ -112,19 +116,19 @@ function runComprehensiveAnalysis(data: z.infer<typeof verificationSchema>): Ver
     const hasLinkedIn = data.linkedinUrl && data.linkedinUrl.includes('linkedin.com');
     if (hasLinkedIn) {
         // Mocking: In a real scenario, we'd scrape and analyze the profile.
-        // For this demo, we assume a "good" profile if a URL is provided.
+        // For this demo, we assume a "good" profile (age > 6mo, HR role) if a URL is provided.
         scoreImpacts.linkedinValidation = 20;
-        explanation += 'A valid LinkedIn profile was found, adding credibility. ';
+        explanation += 'A valid LinkedIn profile was found. Assuming it shows a relevant role and history, this adds credibility. ';
     } else {
         scoreImpacts.linkedinValidation = -15;
         redFlags.push('No LinkedIn profile was provided for verification.');
-        explanation += 'Lack of a LinkedIn profile is a significant concern. ';
+        explanation += 'Lack of a LinkedIn profile is a significant concern as it prevents identity verification. ';
     }
     
     // 5. Name Consistency Scoring
-    // Mocking: We'll assume names are consistent for this demo.
+    // Mocking: We'll assume names are consistent for this demo as we don't have multiple sources.
     scoreImpacts.nameConsistency = 10;
-    explanation += 'Recruiter name appears consistent across platforms. ';
+    explanation += 'Recruiter name appears consistent across platforms (mocked). ';
 
     // 6. Behavioral Red Flags Scoring
     if (data.jobsPosted24h > 5) {
@@ -135,7 +139,7 @@ function runComprehensiveAnalysis(data: z.infer<typeof verificationSchema>): Ver
     if (data.duplicateJobs) {
         scoreImpacts.behavioralSignals -= 15;
         redFlags.push('Duplicate job descriptions were detected.');
-        explanation += 'Posting duplicate jobs is a common scam tactic to maximize reach. ';
+        explanation += 'Posting duplicate jobs is a common scam tactic to maximize reach with low effort. ';
     }
     
     // Aggregate results
@@ -143,11 +147,11 @@ function runComprehensiveAnalysis(data: z.infer<typeof verificationSchema>): Ver
     const finalTrustScore = Math.max(0, Math.min(100, baseScore + totalAdjustment));
 
     let companyLegitimacy: VerificationSummary['companyLegitimacy'] = 'Unverified';
-    if(scoreImpacts.companyVerification > 0) companyLegitimacy = 'Verified';
+    if(scoreImpacts.companyVerification > 20) companyLegitimacy = 'Verified';
     else if (data.cin) companyLegitimacy = 'Partially Verified';
 
     let recruiterIdentity: VerificationSummary['recruiterIdentity'] = 'Unverified';
-    if(scoreImpacts.emailDomainCheck > 20 && scoreImpacts.linkedinValidation > 0 && scoreImpacts.nameConsistency > 0) {
+    if(scoreImpacts.emailDomainCheck > 20 && scoreImpacts.linkedinValidation > 15) {
         recruiterIdentity = 'Verified';
     } else if (scoreImpacts.emailDomainCheck > 0 || scoreImpacts.linkedinValidation > 0) {
         recruiterIdentity = 'Partially Verified';
@@ -156,7 +160,7 @@ function runComprehensiveAnalysis(data: z.infer<typeof verificationSchema>): Ver
     let impersonationRisk: VerificationSummary['impersonationRisk'] = 'Low';
     if (finalTrustScore < 40) {
         impersonationRisk = 'High';
-    } else if (finalTrustScore < 60) {
+    } else if (finalTrustScore < 65) {
         impersonationRisk = 'Medium';
     }
 
