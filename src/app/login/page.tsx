@@ -16,7 +16,7 @@ import { AlertTriangle, Loader2 } from 'lucide-react';
 function LoginSubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
+    <Button type="submit" className="w-full" disabled={pending} suppressHydrationWarning>
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
       Login
     </Button>
