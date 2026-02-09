@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "hero",
-      "description": "An illustration of a handshake forming a bridge for students to cross, symbolizing a trusted pathway to opportunities.",
-      "imageUrl": "https://placehold.co/600x500/e0f2fe/0c4a6e?text=Illustration+of+students%0Acrossing+a+handshake+bridge",
-      "imageHint": "illustration handshake bridge"
+      "description": "A professional handshake between two people, symbolizing a trusted connection.",
+      "imageUrl": "https://images.unsplash.com/photo-1562664377-709f2c337eb1?w=600&h=500&fit=crop&q=80",
+      "imageHint": "handshake business"
     },
     {
       "id": "hero-landing",
