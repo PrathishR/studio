@@ -43,10 +43,10 @@ export function VerificationForm() {
   };
 
   return (
-    <div>
+    <form action={formAction}>
       <Card>
         <CardContent className="p-6">
-          <form action={formAction} className="grid gap-6">
+          <div className="grid gap-6">
             <input type="hidden" name="jobPostingImage" value={imageDataUri} />
 
             <div className="grid gap-3">
@@ -80,13 +80,13 @@ export function VerificationForm() {
             </div>
             
             <SubmitButton />
-          </form>
+          </div>
         </CardContent>
       </Card>
 
       <div className="mt-8">
         <VerificationResults state={state} />
       </div>
-    </div>
+    </form>
   );
 }
