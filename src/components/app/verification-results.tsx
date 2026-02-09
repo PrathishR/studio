@@ -1,0 +1,148 @@
+'use client';
+
+import { useFormStatus } from 'react-dom';
+import { type VerificationState } from '@/app/actions';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { TrustScoreGauge } from './trust-score-gauge';
+import { ResultCard } from './result-card';
+import { AlertTriangle, Briefcase, CheckCircle, Linkedin, UserCheck, XCircle } from 'lucide-react';
+
+export function VerificationResults({ state }: { state: VerificationState }) {
+  const { pending } = useFormStatus();
+
+  if (pending) {
+    return (
+      <div className="space-y-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Analysis in Progress...</CardTitle>
+          </CardHeader>
+          <CardContent className="grid md:grid-cols-3 gap-8 items-center">
+            <Skeleton className="h-48 w-48 rounded-full mx-auto" />
+            <div className="md:col-span-2 space-y-4">
+              <Skeleton className="h-8 w-3/4" />
+              <Skeleton className="h-6 w-full" />
+              <Skeleton className="h-6 w-5/6" />
+            </div>
+          </CardContent>
+        </Card>
+        <div className="grid md:grid-cols-2 gap-6">
+          {[...Array(4)].map((_, i) => (
+            <Card key={i}>
+              <CardHeader>
+                <Skeleton className="h-6 w-1/2" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-5 w-full mb-2" />
+                <Skeleton className="h-5 w-5/6" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!state.result && state.message) {
+    return (
+      <Card className="bg-destructive/10 border-destructive">
+        <CardHeader>
+          <CardTitle className="text-destructive flex items-center gap-2">
+            <AlertTriangle />
+            Error
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p>{state.message}</p>
+          {state.errors && (
+            <ul className="list-disc pl-5 mt-2">
+              {state.errors.map((error, i) => (
+                <li key={i}>{error.path.join('.')} - {error.message}</li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!state.result) {
+    return null; // Initial state before submission
+  }
+  
+  const { trustScore, redFlags, recruiterIdentity, linkedinActivity, inconsistencies } = state.result;
+
+  const score = trustScore?.trustScore ?? 0;
+  const scoreColor = score < 40 ? 'text-destructive' : score < 70 ? 'text-yellow-500' : 'text-green-500';
+
+  return (
+    <div className="space-y-8">
+      <Card className="overflow-hidden">
+        <CardHeader>
+          <CardTitle className="text-2xl">Trust Score Analysis</CardTitle>
+        </CardHeader>
+        <CardContent className="grid md:grid-cols-3 gap-8 items-center">
+          <TrustScoreGauge value={score} />
+          <div className="md:col-span-2 space-y-2">
+            <p className={`text-5xl font-bold ${scoreColor}`}>{score}/100</p>
+            <p className="text-lg text-muted-foreground">
+              This score reflects the likelihood of this job posting being legitimate based on our AI analysis.
+            </p>
+            {score < 50 && (
+                <div className="p-3 rounded-md bg-destructive/10 text-destructive font-medium flex gap-2 items-start">
+                    <AlertTriangle className="h-5 w-5 flex-shrink-0 mt-0.5" />
+                    <span>This job posting has a low trust score. Proceed with extreme caution. The "Apply" button would be disabled on a live platform.</span>
+                </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid md:grid-cols-2 gap-6">
+        <ResultCard icon={AlertTriangle} title="AI-Generated Red Flags" variant="destructive">
+          {redFlags?.redFlags && redFlags.redFlags.length > 0 ? (
+            <ul className="space-y-3">
+              {redFlags.redFlags.map((flag, i) => (
+                <li key={i}>
+                  <p className="font-semibold text-destructive-foreground/90">&quot;{flag.flag}&quot;</p>
+                  <p className="text-sm text-destructive-foreground/70">{flag.explanation}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No major red flags detected in the job description.</p>
+          )}
+        </ResultCard>
+
+        <ResultCard icon={UserCheck} title="Recruiter Identity Check" variant={recruiterIdentity?.isVerified ? 'success' : 'destructive'}>
+          <p className="font-semibold">{recruiterIdentity?.isVerified ? 'Identity appears consistent.' : 'Identity mismatch detected.'}</p>
+          <p className="text-sm opacity-80">{recruiterIdentity?.verificationDetails}</p>
+        </ResultCard>
+
+        <ResultCard icon={Linkedin} title="LinkedIn Activity Signal">
+          <p className="font-semibold">{linkedinActivity?.diversityScore}/100 Diversity Score</p>
+          <p className="text-sm opacity-80">{linkedinActivity?.analysisSummary}</p>
+        </ResultCard>
+
+        <ResultCard icon={Briefcase} title="Consistency & Reputation">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              {inconsistencies?.locationConsistency ? <CheckCircle className="h-5 w-5 text-green-500"/> : <XCircle className="h-5 w-5 text-destructive"/>}
+              <span>Location Consistency</span>
+            </div>
+             <div className="flex items-center gap-2">
+              {inconsistencies?.contactConsistency ? <CheckCircle className="h-5 w-5 text-green-500"/> : <XCircle className="h-5 w-5 text-destructive"/>}
+              <span>Contact Consistency</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {inconsistencies?.reputationConsistency ? <CheckCircle className="h-5 w-5 text-green-500"/> : <XCircle className="h-5 w-5 text-destructive"/>}
+              <span>Reputation Check</span>
+            </div>
+          </div>
+          {inconsistencies?.inconsistenciesFound && <p className="mt-4 text-sm opacity-80">{inconsistencies.inconsistenciesFound}</p>}
+        </ResultCard>
+      </div>
+    </div>
+  );
+}
