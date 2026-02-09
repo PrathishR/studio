@@ -38,8 +38,8 @@ function LoginComponent() {
           <CardContent>
             <div className="grid gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="m@example.com" required defaultValue={isStudent ? "student@example.com" : "hr@example.com"} />
+                <Label htmlFor="aadhar">Aadhar Number</Label>
+                <Input id="aadhar" type="text" placeholder="xxxx xxxx xxxx" required defaultValue={isStudent ? "1234 5678 9012" : "2109 8765 4321"} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="password">Password</Label>
