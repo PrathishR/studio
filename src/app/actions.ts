@@ -6,19 +6,26 @@ import { analyzeLinkedInActivity } from '@/ai/flows/linkedin-activity-analysis';
 import { verifyRecruiterIdentity } from '@/ai/flows/recruiter-identity-verification';
 import { detectInconsistencies } from '@/ai/flows/inconsistency-detection';
 import { calculateTrustScore } from '@/ai/flows/trust-score-calculation';
+import { extractTextFromImage } from '@/ai/flows/extract-text-from-image';
 
-const formSchema = z.object({
-  jobDescription: z.string().min(1, 'Job description is required.'),
-  companyName: z.string().min(1, 'Company name is required.'),
-  companyWebsite: z.string().url('Please enter a valid URL.'),
-  companyLinkedIn: z.string().url('Please enter a valid LinkedIn URL.'),
-  recruiterName: z.string().min(1, "Recruiter's name is required."),
-  recruiterEmail: z.string().email('Please enter a valid email.'),
-  recruiterLinkedIn: z.string().url('Please enter a valid LinkedIn URL.'),
-  recruiterJobRole: z.string().min(1, "Recruiter's job role is required."),
-  jobLocation: z.string().min(1, 'Job location is required.'),
-  contactNumber: z.string().min(1, 'Contact number is required.'),
-});
+const formSchema = z
+  .object({
+    jobPostingImage: z.string().optional(),
+    jobDescription: z.string(),
+    companyName: z.string().min(1, 'Company name is required.'),
+    companyWebsite: z.string().url('Please enter a valid URL.'),
+    companyLinkedIn: z.string().url('Please enter a valid LinkedIn URL.'),
+    recruiterName: z.string().min(1, "Recruiter's name is required."),
+    recruiterEmail: z.string().email('Please enter a valid email.'),
+    recruiterLinkedIn: z.string().url('Please enter a valid LinkedIn URL.'),
+    recruiterJobRole: z.string().min(1, "Recruiter's job role is required."),
+    jobLocation: z.string().min(1, 'Job location is required.'),
+    contactNumber: z.string().min(1, 'Contact number is required.'),
+  })
+  .refine(data => data.jobDescription || data.jobPostingImage, {
+    message: 'Either a job description or an image is required.',
+    path: ['jobDescription'],
+  });
 
 export type VerificationResult = {
   redFlags?: Awaited<ReturnType<typeof detectRedFlags>>;
@@ -26,6 +33,7 @@ export type VerificationResult = {
   recruiterIdentity?: Awaited<ReturnType<typeof verifyRecruiterIdentity>>;
   inconsistencies?: Awaited<ReturnType<typeof detectInconsistencies>>;
   trustScore?: Awaited<ReturnType<typeof calculateTrustScore>>;
+  ocrText?: string;
 };
 
 export type VerificationState = {
@@ -48,15 +56,31 @@ export async function verifyJobPosting(
   }
 
   const data = validatedFields.data;
+  let jobDescription = data.jobDescription;
+  let ocrText: string | undefined;
 
   try {
+    if (data.jobPostingImage && data.jobPostingImage.startsWith('data:image')) {
+      const ocrResult = await extractTextFromImage({ imageDataUri: data.jobPostingImage });
+      if (ocrResult.text) {
+        jobDescription = ocrResult.text;
+        ocrText = ocrResult.text;
+      }
+    }
+
+    if (!jobDescription) {
+      return {
+        message: 'Could not extract text from image and no job description was provided.',
+      };
+    }
+
     const [
       redFlagsResult,
       linkedinActivityResult,
       recruiterIdentityResult,
       inconsistenciesResult,
     ] = await Promise.all([
-      detectRedFlags({ jobDescription: data.jobDescription }),
+      detectRedFlags({ jobDescription: jobDescription }),
       analyzeLinkedInActivity({ linkedInProfileUrl: data.companyLinkedIn }),
       verifyRecruiterIdentity({
         recruiterName: data.recruiterName,
@@ -66,7 +90,7 @@ export async function verifyJobPosting(
         jobRole: data.recruiterJobRole,
       }),
       detectInconsistencies({
-        jobPostDescription: data.jobDescription,
+        jobPostDescription: jobDescription,
         companyWebsite: data.companyWebsite,
         linkedInProfile: data.companyLinkedIn,
         jobPostLocation: data.jobLocation,
@@ -79,7 +103,7 @@ export async function verifyJobPosting(
       companyWebsiteAgeDays: 14, // Mock data as in prompt example
       gstCinRecordFound: false, // Mock data
       recruiterLinkedInProfileAgeDays: 30, // Mock data
-      jobDescription: data.jobDescription,
+      jobDescription: jobDescription,
       companyLinkedInActivityDiversity: linkedinActivityResult.analysisSummary,
       officeLocation: data.jobLocation,
       websiteLocation: 'Delhi', // Mock data for inconsistency
@@ -96,6 +120,7 @@ export async function verifyJobPosting(
         recruiterIdentity: recruiterIdentityResult,
         inconsistencies: inconsistenciesResult,
         trustScore: trustScoreResult,
+        ocrText: ocrText,
       },
     };
   } catch (error) {
