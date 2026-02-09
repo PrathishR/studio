@@ -206,10 +206,16 @@ const hrFormSchema = z.object({
   companyId: z.string().min(15, { message: 'A valid CIN or GSTIN is required.' }),
 });
 
-// Define the output type locally
+export type MockMcaData = {
+    status: 'Active' | 'Inactive';
+    dateOfIncorporation: string;
+    registeredAddress: string;
+};
+
 export type VerifyCompanyOutput = {
   isVerified: boolean;
   verificationDetails: string;
+  mcaData?: MockMcaData;
 };
 
 export type HrVerificationState = {
@@ -223,14 +229,25 @@ export type HrVerificationState = {
  * This function replaces the external AI call.
  */
 function verifyCompanyLocally(companyId: string, companyName: string): VerifyCompanyOutput {
-    // Basic validation for CIN (21 chars) and GSTIN (15 chars)
     const isCin = companyId.length === 21 && (companyId.startsWith('L') || companyId.startsWith('U'));
     const isGstin = companyId.length === 15;
 
-    if (isCin || isGstin) {
+    if (isCin) {
+        // Simulate a successful verification with mock MCA data for any valid CIN format
         return {
             isVerified: true,
-            verificationDetails: `Successfully verified ${companyName} with the provided ID.`
+            verificationDetails: `Successfully verified ${companyName} via MCA registry.`,
+            mcaData: {
+                status: 'Active',
+                dateOfIncorporation: '2015-04-21',
+                registeredAddress: '123 Business Park, Bengaluru, Karnataka, India'
+            }
+        };
+    } else if (isGstin) {
+        // Simulate a successful verification for GSTIN, but without MCA data
+         return {
+            isVerified: true,
+            verificationDetails: `Successfully verified ${companyName} via GSTIN registry.`
         };
     } else {
         return {

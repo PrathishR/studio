@@ -80,22 +80,40 @@ export default function VerifyHrAccountPage() {
             {state.message && (
               <div className="mt-4">
                 <Alert variant={state.result?.isVerified ? 'default' : 'destructive'}>
-                  {state.result?.isVerified ? (
-                    <CheckCircle className="h-4 w-4" />
-                  ) : (
-                    <AlertTriangle className="h-4 w-4" />
+                  <div className="flex items-start gap-3">
+                     {state.result?.isVerified ? (
+                        <CheckCircle className="h-5 w-5 mt-0.5" />
+                      ) : (
+                        <AlertTriangle className="h-5 w-5 mt-0.5" />
+                      )}
+                    <div className="flex-1">
+                      <AlertTitle>
+                        {state.result?.isVerified ? 'Verification Success' : 'Verification Failed'}
+                      </AlertTitle>
+                      <AlertDescription>
+                          {state.result?.verificationDetails || 'An unexpected error occurred.'}
+                      </AlertDescription>
+                    </div>
+                  </div>
+
+                  {state.result?.isVerified && state.result.mcaData && (
+                    <Card className="mt-4 bg-muted/50 border-muted-foreground/50">
+                        <CardHeader className="flex flex-row items-center justify-between p-3">
+                            <CardTitle className="text-sm font-medium">MCA Registry Data</CardTitle>
+                             <span className="font-mono p-1 bg-green-500/10 text-green-700 rounded-md text-xs">{state.result.mcaData.status}</span>
+                        </CardHeader>
+                        <CardContent className="p-3 pt-0 text-xs space-y-2">
+                            <div className="flex justify-between">
+                                <span className="text-muted-foreground">Incorporation Date:</span>
+                                <span>{state.result.mcaData.dateOfIncorporation}</span>
+                            </div>
+                            <div className="flex justify-between items-start gap-4">
+                                <span className="text-muted-foreground flex-shrink-0">Registered Address:</span>
+                                <span className="text-right">{state.result.mcaData.registeredAddress}</span>
+                            </div>
+                        </CardContent>
+                    </Card>
                   )}
-                  <AlertTitle>
-                    {state.result?.isVerified ? 'Verification Success' : 'Verification Failed'}
-                  </AlertTitle>
-                  <AlertDescription>
-                    {state.result?.isVerified
-                      ? (state.result.verificationDetails || state.message)
-                      : 'The company details are not correct.'}
-                    {state.result && !state.result.isVerified && state.result.verificationDetails && (
-                      <p className="mt-2 text-xs text-muted-foreground"><strong>Reason:</strong> {state.result.verificationDetails}</p>
-                    )}
-                  </AlertDescription>
                 </Alert>
               </div>
             )}
