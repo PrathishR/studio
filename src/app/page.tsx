@@ -84,9 +84,6 @@ export default function Home() {
             <span className="text-xl font-bold text-white">TrustLink</span>
           </Link>
           <nav className="hidden md:flex items-center gap-6">
-            <Link href="#problem" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Problem</Link>
-            <Link href="#solution" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Solution</Link>
-            <Link href="#how-it-works" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">How It Works</Link>
           </nav>
           <div className="flex items-center gap-4">
             <Button variant="ghost" asChild className="text-white hover:bg-white/10">
@@ -115,137 +112,6 @@ export default function Home() {
               <Button size="lg" variant="secondary" asChild>
                 <Link href="/verify">Verify a Job Posting</Link>
               </Button>
-            </div>
-          </div>
-        </section>
-
-        <section id="problem" className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-           <div className="text-center max-w-3xl mx-auto">
-             <h2 className="text-3xl md:text-4xl font-bold text-white">The Student&apos;s Dilemma</h2>
-             <p className="mt-4 text-muted-foreground">Students face a minefield of fake internships, misleading job offers, and costly scams, causing financial loss and career confusion.</p>
-           </div>
-           <div className="mt-12 grid md:grid-cols-3 gap-8">
-             <FeatureCard
-                icon={AlertTriangle}
-                title="Fake Internships"
-                description="Scammers create phantom companies and roles to exploit students for free labor or steal personal information."
-             />
-             <FeatureCard
-                icon={Briefcase}
-                title="Misleading Job Offers"
-                description="Job descriptions with unrealistic salary promises and vague responsibilities lure unsuspecting students."
-             />
-             <FeatureCard
-                icon={ShieldCheck}
-                title="Lack of Verification"
-                description="Most job portals lack robust verification, making it easy for fraudulent postings to slip through the cracks."
-             />
-           </div>
-        </section>
-        
-        <section id="solution" className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 bg-card/20 rounded-3xl">
-          <div className="text-center max-w-3xl mx-auto">
-             <h2 className="text-3xl md:text-4xl font-bold text-white">The AI-Powered Solution</h2>
-             <p className="mt-4 text-muted-foreground">TrustLink provides a multi-layered defense system, analyzing multiple signals to ensure the authenticity of every job posting.</p>
-          </div>
-          <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <FeatureCard
-              icon={BarChart}
-              title="Trust Meter"
-              description="Every post gets a Trust Score based on signals like email domain, company registration, and domain age. Low scores trigger restrictions."
-            />
-            <FeatureCard
-              icon={SearchCheck}
-              title="AI-Generated Red Flags"
-              description="Our AI analyzes job descriptions for suspicious phrases (e.g., 'onboarding fee') and explains the risk to students."
-            />
-            <FeatureCard
-              icon={UserCheck}
-              title="Recruiter Identity Check"
-              description="We verify if the recruiter belongs to the company by checking email, LinkedIn profile, and role relevance."
-            />
-             <FeatureCard
-              icon={Linkedin}
-              title="LinkedIn Activity Analysis"
-              description="Our AI assesses content diversity on a company's LinkedIn page. A flood of only job ads is a major red flag."
-            />
-            <FeatureCard
-              icon={FileCheck}
-              title="Validation Checks"
-              description="We cross-reference office locations, phone numbers, and online complaint patterns to detect inconsistencies."
-            />
-             <FeatureCard
-              icon={Shield}
-              title="Holistic Scoring"
-              description="We don't block jobs based on one signal—we correlate multiple trust signals before you ever see the posting."
-            />
-          </div>
-        </section>
-
-        <section id="how-it-works" className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-          <div className="text-center max-w-3xl mx-auto">
-             <h2 className="text-3xl md:text-4xl font-bold text-white">How It Works</h2>
-             <p className="mt-4 text-muted-foreground">A simple, transparent process to ensure your safety and confidence in every application.</p>
-          </div>
-          <div className="mt-16 max-w-4xl mx-auto">
-            <div className="flex flex-col md:flex-row items-center gap-8">
-              <div className="flex-shrink-0 flex flex-col items-center text-center">
-                <div className="bg-card border-2 border-primary/30 h-20 w-20 rounded-full flex items-center justify-center">
-                   <span className="text-3xl font-bold text-primary">1</span>
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-white">Submit Posting</h3>
-              </div>
-              <div className="text-center md:text-left flex-1">
-                <p className="text-muted-foreground">An employer posts a job, or a student submits a posting for verification. Our system accepts job descriptions, images, or URLs.</p>
-              </div>
-            </div>
-
-            <div className="h-16 w-px bg-border mx-auto md:ml-10" />
-
-            <div className="flex flex-col md:flex-row items-start gap-8">
-               <div className="flex-shrink-0 flex flex-col items-center text-center">
-                <div className="bg-card border-2 border-primary/30 h-20 w-20 rounded-full flex items-center justify-center">
-                   <span className="text-3xl font-bold text-primary">2</span>
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-white">AI Analysis</h3>
-              </div>
-              <div className="flex-1 w-full">
-                 <p className="text-muted-foreground text-center md:text-left mb-6">Our AI engine performs a multi-layered analysis, checking dozens of data points in real-time.</p>
-                 <div className="grid sm:grid-cols-2 gap-4">
-                    <MiniFeatureCard icon={ScanText} title="Content Analysis" description="Scans job description for suspicious language and phrases." />
-                    <MiniFeatureCard icon={UserCheck} title="Identity Verification" description="Cross-references recruiter details with company records." />
-                    <MiniFeatureCard icon={Linkedin} title="Activity Analysis" description="Evaluates content diversity on the company's LinkedIn page." />
-                    <MiniFeatureCard icon={GitCompareArrows} title="Cross-Validation" description="Verifies location, contact info, and online reputation." />
-                 </div>
-              </div>
-            </div>
-
-            <div className="h-16 w-px bg-border mx-auto md:ml-10" />
-
-             <div className="flex flex-col md:flex-row items-center gap-8">
-              <div className="flex-shrink-0 flex flex-col items-center text-center">
-                <div className="bg-card border-2 border-primary/30 h-20 w-20 rounded-full flex items-center justify-center">
-                   <span className="text-3xl font-bold text-primary">3</span>
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-white">Generate Score</h3>
-              </div>
-              <div className="text-center md:text-left flex-1">
-                <p className="text-muted-foreground">All data points are synthesized into a single, easy-to-understand Trust Score. Posts with low scores are flagged and may be restricted.</p>
-              </div>
-            </div>
-
-            <div className="h-16 w-px bg-border mx-auto md:ml-10" />
-            
-            <div className="flex flex-col md:flex-row items-center gap-8">
-              <div className="flex-shrink-0 flex flex-col items-center text-center">
-                <div className="bg-card border-2 border-primary/30 h-20 w-20 rounded-full flex items-center justify-center">
-                   <span className="text-3xl font-bold text-primary">4</span>
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-white">Apply with Confidence</h3>
-              </div>
-              <div className="text-center md:text-left flex-1">
-                <p className="text-muted-foreground">Students can browse and apply to a curated list of verified, high-trust job opportunities, free from the worry of scams.</p>
-              </div>
             </div>
           </div>
         </section>
@@ -301,8 +167,6 @@ export default function Home() {
                   <div>
                     <h4 className="font-semibold text-white">Platform</h4>
                     <nav className="mt-4 flex flex-col gap-2">
-                        <Link href="#problem" className="text-sm text-muted-foreground hover:text-primary">Problem</Link>
-                        <Link href="#solution" className="text-sm text-muted-foreground hover:text-primary">Solution</Link>
                         <Link href="/verify" className="text-sm text-muted-foreground hover:text-primary">Verify a Job</Link>
                     </nav>
                   </div>
