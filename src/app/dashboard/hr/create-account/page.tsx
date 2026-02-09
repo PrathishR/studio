@@ -25,10 +25,6 @@ export default function CreateHrAccountPage() {
                 <Label htmlFor="company-id">Company ID</Label>
                 <Input id="company-id" type="text" placeholder="e.g., CIN/GSTIN" required />
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="phone">Company Phone Number</Label>
-                <Input id="phone" type="tel" placeholder="+91 xxxxx xxxxx" required />
-              </div>
               <Button asChild className="w-full">
                 <Link href="/dashboard/hr">Create Account & Go to Dashboard</Link>
               </Button>

@@ -73,10 +73,6 @@ export default function VerifyHrAccountPage() {
                 <Label htmlFor="companyId">Company ID (CIN/GSTIN)</Label>
                 <Input id="companyId" name="companyId" type="text" placeholder="e.g., L21091KA2019OPC121517" required suppressHydrationWarning />
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="phoneNumber">Company Phone Number</Label>
-                <Input id="phoneNumber" name="phoneNumber" type="tel" placeholder="+91 xxxxx xxxxx" required suppressHydrationWarning />
-              </div>
 
               <SubmitButton />
             </form>

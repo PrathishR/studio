@@ -128,7 +128,6 @@ export async function verifyJobPosting(
 const hrFormSchema = z.object({
   companyName: z.string().min(3, { message: 'Company name is required.' }),
   companyId: z.string().min(15, { message: 'A valid CIN or GSTIN is required.' }),
-  phoneNumber: z.string().min(10, { message: 'A valid phone number is required.' }),
 });
 
 // Define the output type locally
