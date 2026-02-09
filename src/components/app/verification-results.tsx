@@ -143,6 +143,12 @@ export function VerificationResults({ state }: { state: VerificationState }) {
           {inconsistencies?.inconsistenciesFound && <p className="mt-4 text-sm opacity-80">{inconsistencies.inconsistenciesFound}</p>}
         </ResultCard>
       </div>
+
+      <Card>
+        <CardContent className="p-4 text-center text-muted-foreground italic">
+          “We don’t block jobs based on one signal — we correlate multiple trust signals before students ever see them.”
+        </CardContent>
+      </Card>
     </div>
   );
 }
