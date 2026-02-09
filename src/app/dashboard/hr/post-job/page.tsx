@@ -2,6 +2,7 @@
 
 import React, { useEffect, useActionState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useFormStatus } from 'react-dom';
 import { Header } from '@/components/app/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,6 +34,7 @@ function SubmitButton() {
 
 export default function PostJobPage() {
   const { toast } = useToast();
+  const router = useRouter();
   const initialState: PostJobState = {};
   const [state, formAction] = useActionState(postJobAction, initialState);
   const formRef = React.useRef<HTMLFormElement>(null);
@@ -41,17 +43,21 @@ export default function PostJobPage() {
     if (state.result?.success) {
       toast({
         title: 'Job Posted Successfully!',
-        description: 'Your job offer has been published.',
+        description: 'Redirecting you to the job board...',
       });
       formRef.current?.reset();
-    } else if (state.message && state.errors) {
+      const timer = setTimeout(() => {
+        router.push('/jobs');
+      }, 1500);
+      return () => clearTimeout(timer);
+    } else if (state.message && !state.result?.success) {
        toast({
         variant: 'destructive',
         title: 'Posting Failed',
         description: state.message,
       });
     }
-  }, [state, toast]);
+  }, [state, toast, router]);
 
 
   return (
