@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useFormStatus } from 'react-dom';
 import { Header } from '@/components/app/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -14,37 +15,21 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 function SubmitButton() {
-  const [isPending, setIsPending] = useState(false);
-
-  // A little hack to get the form pending state until useFormStatus is fixed for `useActionState`
-  useEffect(() => {
-    const form = document.querySelector('form');
-    if (form) {
-      const handleSubmission = (e: Event) => {
-        const formData = new FormData(e.target as HTMLFormElement);
-        // Basic check if form is being submitted with some data
-        if (formData.get('companyName') || formData.get('companyId')) {
-           setIsPending(true);
-        }
-      };
-      form.addEventListener('submit', handleSubmission);
-      return () => form.removeEventListener('submit', handleSubmission);
-    }
-  }, []);
-
+  const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" className="w-full" disabled={isPending}>
-      {isPending ? (
+    <Button type="submit" className="w-full" disabled={pending}>
+      {pending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Verifying...
         </>
-      ) : 'Submit for Verification'}
+      ) : (
+        'Submit for Verification'
+      )}
     </Button>
   );
 }
-
 
 export default function VerifyHrAccountPage() {
   const initialState: HrVerificationState = {};
@@ -92,30 +77,27 @@ export default function VerifyHrAccountPage() {
                 <Label htmlFor="phoneNumber">Company Phone Number</Label>
                 <Input id="phoneNumber" name="phoneNumber" type="tel" placeholder="+91 xxxxx xxxxx" required />
               </div>
-              
-              <SubmitButton />
 
+              <SubmitButton />
             </form>
 
             {state.message && (
               <div className="mt-4">
-                  <Alert variant={state.result?.isVerified ? 'default' : 'destructive'}>
-                     {state.result?.isVerified ? (
-                        <CheckCircle className="h-4 w-4" />
-                     ) : (
-                        <AlertTriangle className="h-4 w-4" />
-                     )}
-                    <AlertTitle>
-                      {state.result?.isVerified ? 'Verification Success' : 'Verification Failed'}
-                    </AlertTitle>
-                    <AlertDescription>
-                       {state.result?.verificationDetails || state.message}
-                    </AlertDescription>
-                  </Alert>
+                <Alert variant={state.result?.isVerified ? 'default' : 'destructive'}>
+                  {state.result?.isVerified ? (
+                    <CheckCircle className="h-4 w-4" />
+                  ) : (
+                    <AlertTriangle className="h-4 w-4" />
+                  )}
+                  <AlertTitle>
+                    {state.result?.isVerified ? 'Verification Success' : 'Verification Failed'}
+                  </AlertTitle>
+                  <AlertDescription>{state.result?.verificationDetails || state.message}</AlertDescription>
+                </Alert>
               </div>
             )}
-            
-             <div className="mt-4 text-center text-sm">
+
+            <div className="mt-4 text-center text-sm">
               <Link href="/dashboard/hr" className="underline text-primary">
                 Back to Dashboard
               </Link>
