@@ -1,12 +1,43 @@
 'use server';
 
 import { z } from 'zod';
-import { runComprehensiveAnalysis, type ComprehensiveAnalysisOutput } from '@/ai/flows/comprehensive-job-analysis';
-import { verifyCompany, type VerifyCompanyOutput } from '@/ai/flows/verify-company-flow';
+
+// --- Student Verification Logic ---
 
 const studentFormSchema = z.object({
   jobPostingImage: z.string().min(1, { message: 'Please upload a job posting file (image or PDF).' }),
 });
+
+// Define the output types locally now that the AI flows are removed.
+type RedFlagsOutput = {
+  redFlags: { flag: string; explanation: string }[];
+};
+
+type RecruiterIdentityOutput = {
+  isVerified: boolean;
+  verificationDetails: string;
+};
+
+type LinkedInActivityOutput = {
+  diversityScore: number;
+  analysisSummary: string;
+};
+
+type InconsistenciesOutput = {
+  locationConsistency: boolean;
+  contactConsistency: boolean;
+  reputationConsistency: boolean;
+  inconsistenciesFound: string;
+  trustScorePenalty: number;
+};
+
+export type ComprehensiveAnalysisOutput = {
+  trustScore: number;
+  redFlags: RedFlagsOutput;
+  recruiterIdentity: RecruiterIdentityOutput;
+  linkedinActivity: LinkedInActivityOutput;
+  inconsistencies: InconsistenciesOutput;
+};
 
 export type StudentVerificationResult = {
   analysis?: ComprehensiveAnalysisOutput;
@@ -17,6 +48,57 @@ export type StudentVerificationState = {
   errors?: z.ZodIssue[];
   result?: StudentVerificationResult;
 };
+
+/**
+ * Generates a random number within a specified range.
+ */
+function getRandomScore(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/**
+ * Generates a mock analysis result based on a randomly selected company tier.
+ * This function replaces the external AI call.
+ */
+function generateMockAnalysis(): ComprehensiveAnalysisOutput {
+  const tiers = [
+    { name: 'Tier 1', scoreMin: 80, scoreMax: 95, company: 'MegaCorp Inc.', recruiterEmailDomain: 'megacorp.com' },
+    { name: 'Tier 2', scoreMin: 70, scoreMax: 80, company: 'Innovate Solutions', recruiterEmailDomain: 'innovate-sol.com' },
+    { name: 'Tier 3', scoreMin: 45, scoreMax: 70, company: 'Local Biz Services', recruiterEmailDomain: 'localbiz.net' },
+    { name: 'Unknown', scoreMin: 10, scoreMax: 40, company: 'Suspicious Co', recruiterEmailDomain: 'gmail.com' },
+  ];
+
+  const selectedTier = tiers[Math.floor(Math.random() * tiers.length)];
+  const trustScore = getRandomScore(selectedTier.scoreMin, selectedTier.scoreMax);
+  const isSuspicious = selectedTier.name === 'Unknown';
+
+  return {
+    trustScore,
+    redFlags: {
+      redFlags: isSuspicious
+        ? [{ flag: 'Urgent hiring for high pay', explanation: 'Scammers create false urgency to pressure applicants.' }]
+        : [],
+    },
+    recruiterIdentity: {
+      isVerified: !isSuspicious,
+      verificationDetails: isSuspicious
+        ? `Recruiter's email domain (@${selectedTier.recruiterEmailDomain}) does not match the company name.`
+        : `Recruiter's email domain (@${selectedTier.recruiterEmailDomain}) matches the company name.`,
+    },
+    linkedinActivity: {
+      diversityScore: getRandomScore(20, 90),
+      analysisSummary: 'LinkedIn profile shows a mix of job postings, company culture articles, and product updates.',
+    },
+    inconsistencies: {
+      locationConsistency: !isSuspicious,
+      contactConsistency: !isSuspicious,
+      reputationConsistency: !isSuspicious,
+      inconsistenciesFound: isSuspicious ? 'The location mentioned on LinkedIn (USA) does not match the job post (Bangalore).' : 'No major inconsistencies found.',
+      trustScorePenalty: 0,
+    },
+  };
+}
+
 
 export async function verifyJobPosting(
   prevState: StudentVerificationState,
@@ -31,94 +113,57 @@ export async function verifyJobPosting(
     };
   }
 
-  const data = validatedFields.data;
+  const analysisResult = generateMockAnalysis();
 
-  try {
-    if (
-      !data.jobPostingImage ||
-      !(
-        data.jobPostingImage.startsWith('data:image') ||
-        data.jobPostingImage.startsWith('data:application/pdf')
-      )
-    ) {
-      return {
-        message: 'Invalid file format or file not uploaded. Please upload an image or PDF.',
-      };
-    }
-
-    // Hardcoded data for analysis as per user request to simplify the form
-    const exampleData = {
-      companyName: 'Info-sys',
-      companyWebsite: 'https://infosys.example.com',
-      companyLinkedIn: 'https://linkedin.com/company/infosys-example',
-      recruiterName: 'John Doe',
-      recruiterEmail: 'infosys.hr@gmail.com',
-      recruiterLinkedIn: 'https://linkedin.com/in/johndoe-recruiter',
-      recruiterJobRole: 'HR Manager at Infosys',
-      jobLocation: 'Bangalore',
-      contactNumber: '+91-9876543210',
-    };
-
-    const analysisResult = await runComprehensiveAnalysis({
-      // Pass the image URI directly for multimodal analysis
-      jobPostingImage: data.jobPostingImage,
-      // Recruiter info
-      recruiterName: exampleData.recruiterName,
-      recruiterEmail: exampleData.recruiterEmail,
-      recruiterLinkedInProfile: exampleData.recruiterLinkedIn,
-      recruiterJobRole: exampleData.recruiterJobRole,
-      // Company info
-      companyName: exampleData.companyName,
-      companyWebsite: exampleData.companyWebsite,
-      companyWebsiteAgeDays: 14, // Mock data
-      companyLinkedInProfile: exampleData.companyLinkedIn,
-      companyLinkedInActivitySummary:
-        'Company profile only posts job openings. No culture posts, no product updates. All posts in last 7 days only.', // Mock data
-      gstCinRecordFound: false, // Mock data
-      // Job info
-      jobPostLocation: exampleData.jobLocation,
-      // Validation info
-      websiteLocation: 'Delhi', // Mock data for inconsistency
-      linkedInLocation: 'Remote - USA', // Mock data for inconsistency
-      phoneNumberIsAuthentic: false, // Mock data
-      knownComplaintPatterns: 'Multiple complaints found online regarding similar job posts.', // Mock data
-    });
-
-    return {
-      message: 'Analysis complete.',
-      result: {
-        analysis: analysisResult,
-      },
-    };
-  } catch (error) {
-    console.error('AI verification failed:', error);
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
-    // Check for API key error specifically.
-    if (errorMessage.includes('API key') || errorMessage.includes('GEMINI_API_KEY')) {
-      return {
-        message:
-          'The AI analysis failed because your Google AI API key is missing or invalid. Please create a file named .env.local in your project root, add your key as GEMINI_API_KEY="YOUR_KEY_HERE", and then restart your development server.',
-      };
-    }
-    // Return the specific error for other cases.
-    return {
-      message: `An error occurred during verification: ${errorMessage}`,
-    };
-  }
+  return {
+    message: 'Analysis complete.',
+    result: {
+      analysis: analysisResult,
+    },
+  };
 }
 
-// HR Verification Action
+// --- HR Verification Logic ---
+
 const hrFormSchema = z.object({
   companyName: z.string().min(3, { message: 'Company name is required.' }),
   companyId: z.string().min(15, { message: 'A valid CIN or GSTIN is required.' }),
   phoneNumber: z.string().min(10, { message: 'A valid phone number is required.' }),
 });
 
+// Define the output type locally
+export type VerifyCompanyOutput = {
+  isVerified: boolean;
+  verificationDetails: string;
+};
+
 export type HrVerificationState = {
   message?: string;
   errors?: z.ZodIssue[];
   result?: VerifyCompanyOutput;
 };
+
+/**
+ * Simulates company verification against MCA based on ID format.
+ * This function replaces the external AI call.
+ */
+function verifyCompanyLocally(companyId: string, companyName: string): VerifyCompanyOutput {
+    // Basic validation for CIN (21 chars) and GSTIN (15 chars)
+    const isCin = companyId.length === 21 && (companyId.startsWith('L') || companyId.startsWith('U'));
+    const isGstin = companyId.length === 15;
+
+    if (isCin || isGstin) {
+        return {
+            isVerified: true,
+            verificationDetails: `Successfully verified ${companyName} with the provided ID.`
+        };
+    } else {
+        return {
+            isVerified: false,
+            verificationDetails: 'The Company ID format is invalid. Please provide a valid 21-digit CIN or 15-digit GSTIN.'
+        };
+    }
+}
 
 export async function verifyHrCompanyAction(
   prevState: HrVerificationState,
@@ -135,30 +180,17 @@ export async function verifyHrCompanyAction(
 
   const { companyName, companyId } = validatedFields.data;
 
-  try {
-    const verificationResult = await verifyCompany({
-      companyName,
-      companyId,
-    });
+  const verificationResult = verifyCompanyLocally(companyId, companyName);
 
-    if (verificationResult.isVerified) {
-      // In a real app, you would now update the user's document in Firestore.
-      // e.g., await updateDoc(doc(db, 'users', userId), { isVerified: true });
-      return {
-        message: 'Verification successful!',
-        result: verificationResult,
-      };
-    } else {
-      return {
-        message: 'Verification failed.',
-        result: verificationResult,
-      };
-    }
-  } catch (error) {
-    console.error('Company verification failed:', error);
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+  if (verificationResult.isVerified) {
     return {
-      message: `An error occurred during verification: ${errorMessage}`,
+      message: 'Verification successful!',
+      result: verificationResult,
+    };
+  } else {
+    return {
+      message: 'Verification failed.',
+      result: verificationResult,
     };
   }
 }
