@@ -1,7 +1,7 @@
 import { Header } from '@/components/app/header';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { getJobs, type Job } from '@/lib/jobs';
-import { Briefcase, MapPin, DollarSign } from 'lucide-react';
+import { Briefcase, MapPin, IndianRupee } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -23,7 +23,7 @@ function JobCard({ job }: { job: Job }) {
             <span>{job.location}</span>
           </div>
           <div className="flex items-center gap-2">
-            <DollarSign className="h-4 w-4" />
+            <IndianRupee className="h-4 w-4" />
             <span>{job.salary}</span>
           </div>
         </div>

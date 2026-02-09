@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "title": "software internship intern",
+    "companyName": "infosys",
+    "type": "full-time",
+    "location": "mumbai",
+    "salary": "30,000",
+    "description": "Infosys is seeking a motivated Software Engineer Intern to join our development team in Mumbai. This internship offers a unique opportunity to work on large-scale enterprise projects and gain hands-on experience with industry-standard software development lifecycles.",
+    "id": "451cdb22-5576-4739-bc4f-e9458838f5eb",
+    "postedAt": "2026-02-09T17:23:49.356Z"
+  }
+]
