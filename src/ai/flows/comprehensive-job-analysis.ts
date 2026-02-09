@@ -12,6 +12,11 @@ import { z } from 'genkit';
 
 // Input Schema
 const ComprehensiveAnalysisInputSchema = z.object({
+  jobPostingImage: z
+    .string()
+    .describe(
+      "A data URI of the job posting image or PDF. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
   recruiterName: z.string().describe("The recruiter's name."),
   recruiterEmail: z.string().describe('The email address of the recruiter.'),
   recruiterLinkedInProfile: z.string().describe("The URL of the recruiter's LinkedIn profile."),
@@ -26,7 +31,6 @@ const ComprehensiveAnalysisInputSchema = z.object({
     .describe("A summary of the company's recent LinkedIn activity, mentioning post types."),
   gstCinRecordFound: z.boolean().describe('Whether a GST/CIN record was found for the company.'),
 
-  jobDescription: z.string().describe('The job description of the job posting.'),
   jobPostLocation: z.string().describe('Office location mentioned in the job post.'),
 
   websiteLocation: z.string().describe('Location mentioned on the company website.'),
@@ -88,11 +92,13 @@ const prompt = ai.definePrompt({
   output: { schema: ComprehensiveAnalysisOutputSchema },
   prompt: `You are a comprehensive AI job fraud detection expert. Your task is to analyze all aspects of a job posting and return a structured JSON object with your findings.
 
-You must analyze the provided job description to identify the actual company name. The provided 'companyName' field in the input data might be a placeholder and should be considered secondary to what you find in the job description text.
+First, you MUST extract all text from the provided image of the job posting. This text is the primary source of information.
+
+You must analyze the extracted text to identify the actual company name. The provided 'companyName' field in the input data might be a placeholder and should be considered secondary to what you find in the job description text.
 
 You must perform the following five analysis tasks based on the provided data and return your complete analysis in the specified JSON format.
 
-1.  **AI-Generated Red Flags:** Read the job description and identify any suspicious phrases or scam indicators. For each, provide the flagged phrase and an explanation of why it is a red flag. Examples include requests for fees, guaranteed high salaries for freshers, or vague job details.
+1.  **AI-Generated Red Flags:** Read the job description text you extracted and identify any suspicious phrases or scam indicators. For each, provide the flagged phrase and an explanation of why it is a red flag. Examples include requests for fees, guaranteed high salaries for freshers, or vague job details.
 
 2.  **Recruiter Identity Consistency Check:** Verify if the recruiter likely belongs to the company they claim to represent. Check if the recruiter's email domain matches the company's domain, if their LinkedIn profile shows a relevant job history, and if their job role is consistent with recruiting. Provide a boolean verification status and a detailed explanation of your reasoning.
 
@@ -111,6 +117,7 @@ You must perform the following five analysis tasks based on the provided data an
 Return a single JSON object containing all of these analyses.
 
 **Input Data:**
+- Job Posting Document: {{media url=jobPostingImage}}
 - Recruiter Name: {{{recruiterName}}}
 - Recruiter Email: {{{recruiterEmail}}}
 - Recruiter LinkedIn Profile: {{{recruiterLinkedInProfile}}}
@@ -121,7 +128,6 @@ Return a single JSON object containing all of these analyses.
 - Company LinkedIn Profile: {{{companyLinkedInProfile}}}
 - Company LinkedIn Activity Summary: {{{companyLinkedInActivitySummary}}}
 - GST/CIN Record Found: {{{gstCinRecordFound}}}
-- Job Description: {{{jobDescription}}}
 - Job Post Location: {{{jobPostLocation}}}
 - Website Location: {{{websiteLocation}}}
 - LinkedIn Location: {{{linkedInLocation}}}

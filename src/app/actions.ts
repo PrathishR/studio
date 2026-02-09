@@ -2,7 +2,6 @@
 
 import { z } from 'zod';
 import { runComprehensiveAnalysis, type ComprehensiveAnalysisOutput } from '@/ai/flows/comprehensive-job-analysis';
-import { extractTextFromImage } from '@/ai/flows/extract-text-from-image';
 import { verifyCompany, type VerifyCompanyOutput } from '@/ai/flows/verify-company-flow';
 
 const studentFormSchema = z.object({
@@ -11,7 +10,6 @@ const studentFormSchema = z.object({
 
 export type StudentVerificationResult = {
   analysis?: ComprehensiveAnalysisOutput;
-  ocrText?: string;
 };
 
 export type StudentVerificationState = {
@@ -34,28 +32,20 @@ export async function verifyJobPosting(
   }
 
   const data = validatedFields.data;
-  let jobDescription: string | undefined;
-  let ocrText: string | undefined;
 
   try {
     if (
-      data.jobPostingImage &&
-      (data.jobPostingImage.startsWith('data:image') ||
-        data.jobPostingImage.startsWith('data:application/pdf'))
+      !data.jobPostingImage ||
+      !(
+        data.jobPostingImage.startsWith('data:image') ||
+        data.jobPostingImage.startsWith('data:application/pdf')
+      )
     ) {
-      const ocrResult = await extractTextFromImage({ imageDataUri: data.jobPostingImage });
-      if (ocrResult.text) {
-        jobDescription = ocrResult.text;
-        ocrText = ocrResult.text;
-      }
-    }
-
-    if (!jobDescription) {
       return {
-        message: 'Could not extract text from the uploaded file. Please try a clearer image or PDF.',
+        message: 'Invalid file format or file not uploaded. Please upload an image or PDF.',
       };
     }
-    
+
     // Hardcoded data for analysis as per user request to simplify the form
     const exampleData = {
       companyName: 'Info-sys',
@@ -70,6 +60,8 @@ export async function verifyJobPosting(
     };
 
     const analysisResult = await runComprehensiveAnalysis({
+      // Pass the image URI directly for multimodal analysis
+      jobPostingImage: data.jobPostingImage,
       // Recruiter info
       recruiterName: exampleData.recruiterName,
       recruiterEmail: exampleData.recruiterEmail,
@@ -80,10 +72,10 @@ export async function verifyJobPosting(
       companyWebsite: exampleData.companyWebsite,
       companyWebsiteAgeDays: 14, // Mock data
       companyLinkedInProfile: exampleData.companyLinkedIn,
-      companyLinkedInActivitySummary: 'Company profile only posts job openings. No culture posts, no product updates. All posts in last 7 days only.', // Mock data
+      companyLinkedInActivitySummary:
+        'Company profile only posts job openings. No culture posts, no product updates. All posts in last 7 days only.', // Mock data
       gstCinRecordFound: false, // Mock data
       // Job info
-      jobDescription: jobDescription,
       jobPostLocation: exampleData.jobLocation,
       // Validation info
       websiteLocation: 'Delhi', // Mock data for inconsistency
@@ -96,7 +88,6 @@ export async function verifyJobPosting(
       message: 'Analysis complete.',
       result: {
         analysis: analysisResult,
-        ocrText: ocrText,
       },
     };
   } catch (error) {
@@ -104,8 +95,9 @@ export async function verifyJobPosting(
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
     // Check for API key error specifically.
     if (errorMessage.includes('API key') || errorMessage.includes('GEMINI_API_KEY')) {
-       return {
-        message: 'The AI analysis failed because your Google AI API key is missing or invalid. Please create a file named .env.local in your project root, add your key as GEMINI_API_KEY="YOUR_KEY_HERE", and then restart your development server.',
+      return {
+        message:
+          'The AI analysis failed because your Google AI API key is missing or invalid. Please create a file named .env.local in your project root, add your key as GEMINI_API_KEY="YOUR_KEY_HERE", and then restart your development server.',
       };
     }
     // Return the specific error for other cases.
@@ -115,7 +107,6 @@ export async function verifyJobPosting(
   }
 }
 
-
 // HR Verification Action
 const hrFormSchema = z.object({
   companyName: z.string().min(3, { message: 'Company name is required.' }),
@@ -123,13 +114,11 @@ const hrFormSchema = z.object({
   phoneNumber: z.string().min(10, { message: 'A valid phone number is required.' }),
 });
 
-
 export type HrVerificationState = {
   message?: string;
   errors?: z.ZodIssue[];
   result?: VerifyCompanyOutput;
 };
-
 
 export async function verifyHrCompanyAction(
   prevState: HrVerificationState,
@@ -143,7 +132,7 @@ export async function verifyHrCompanyAction(
       message: 'Validation failed. Please check your inputs.',
     };
   }
-  
+
   const { companyName, companyId } = validatedFields.data;
 
   try {
@@ -151,26 +140,25 @@ export async function verifyHrCompanyAction(
       companyName,
       companyId,
     });
-    
+
     if (verificationResult.isVerified) {
-       // In a real app, you would now update the user's document in Firestore.
-       // e.g., await updateDoc(doc(db, 'users', userId), { isVerified: true });
+      // In a real app, you would now update the user's document in Firestore.
+      // e.g., await updateDoc(doc(db, 'users', userId), { isVerified: true });
       return {
         message: 'Verification successful!',
         result: verificationResult,
       };
     } else {
-       return {
+      return {
         message: 'Verification failed.',
         result: verificationResult,
       };
     }
-
   } catch (error) {
     console.error('Company verification failed:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
-     return {
-        message: `An error occurred during verification: ${errorMessage}`,
-      };
+    return {
+      message: `An error occurred during verification: ${errorMessage}`,
+    };
   }
 }
