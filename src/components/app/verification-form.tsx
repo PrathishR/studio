@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useActionState } from 'react';
+import { useActionState, useState, ChangeEvent } from 'react';
 import { useFormStatus } from 'react-dom';
 import { verifyJobPosting, type StudentVerificationState } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -177,10 +177,10 @@ function Results({ state }: { state: StudentVerificationState }) {
 export function VerificationForm() {
   const initialState: StudentVerificationState = { result: undefined };
   const [state, formAction] = useActionState(verifyJobPosting, initialState);
-  const [imageDataUri, setImageDataUri] = React.useState('');
-  const [imageName, setImageName] = React.useState('');
+  const [imageDataUri, setImageDataUri] = useState('');
+  const [imageName, setImageName] = useState('');
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       setImageName(file.name);
