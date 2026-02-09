@@ -12,15 +12,6 @@ const formSchema = z
   .object({
     jobPostingImage: z.string().optional(),
     jobDescription: z.string(),
-    companyName: z.string().min(1, 'Company name is required.'),
-    companyWebsite: z.string().url('Please enter a valid URL.'),
-    companyLinkedIn: z.string().url('Please enter a valid LinkedIn URL.'),
-    recruiterName: z.string().min(1, "Recruiter's name is required."),
-    recruiterEmail: z.string().email('Please enter a valid email.'),
-    recruiterLinkedIn: z.string().url('Please enter a valid LinkedIn URL.'),
-    recruiterJobRole: z.string().min(1, "Recruiter's job role is required."),
-    jobLocation: z.string().min(1, 'Job location is required.'),
-    contactNumber: z.string().min(1, 'Contact number is required.'),
   })
   .refine(data => data.jobDescription || data.jobPostingImage, {
     message: 'Either a job description or an image is required.',
@@ -73,6 +64,19 @@ export async function verifyJobPosting(
         message: 'Could not extract text from image and no job description was provided.',
       };
     }
+    
+    // Hardcoded data for analysis as per user request to simplify the form
+    const exampleData = {
+      companyName: 'Info-sys',
+      companyWebsite: 'https://infosys.example.com',
+      companyLinkedIn: 'https://linkedin.com/company/infosys-example',
+      recruiterName: 'John Doe',
+      recruiterEmail: 'infosys.hr@gmail.com',
+      recruiterLinkedIn: 'https://linkedin.com/in/johndoe-recruiter',
+      recruiterJobRole: 'HR Manager at Infosys',
+      jobLocation: 'Bangalore',
+      contactNumber: '+91-9876543210',
+    };
 
     const [
       redFlagsResult,
@@ -81,31 +85,31 @@ export async function verifyJobPosting(
       inconsistenciesResult,
     ] = await Promise.all([
       detectRedFlags({ jobDescription: jobDescription }),
-      analyzeLinkedInActivity({ linkedInProfileUrl: data.companyLinkedIn }),
+      analyzeLinkedInActivity({ linkedInProfileUrl: exampleData.companyLinkedIn }),
       verifyRecruiterIdentity({
-        recruiterName: data.recruiterName,
-        companyName: data.companyName,
-        email: data.recruiterEmail,
-        linkedInProfile: data.recruiterLinkedIn,
-        jobRole: data.recruiterJobRole,
+        recruiterName: exampleData.recruiterName,
+        companyName: exampleData.companyName,
+        email: exampleData.recruiterEmail,
+        linkedInProfile: exampleData.recruiterLinkedIn,
+        jobRole: exampleData.recruiterJobRole,
       }),
       detectInconsistencies({
         jobPostDescription: jobDescription,
-        companyWebsite: data.companyWebsite,
-        linkedInProfile: data.companyLinkedIn,
-        jobPostLocation: data.jobLocation,
-        contactNumber: data.contactNumber,
+        companyWebsite: exampleData.companyWebsite,
+        linkedInProfile: exampleData.companyLinkedIn,
+        jobPostLocation: exampleData.jobLocation,
+        contactNumber: exampleData.contactNumber,
       }),
     ]);
 
     const trustScoreResult = await calculateTrustScore({
-      recruiterEmail: data.recruiterEmail,
+      recruiterEmail: exampleData.recruiterEmail,
       companyWebsiteAgeDays: 14, // Mock data as in prompt example
       gstCinRecordFound: false, // Mock data
       recruiterLinkedInProfileAgeDays: 30, // Mock data
       jobDescription: jobDescription,
       companyLinkedInActivityDiversity: linkedinActivityResult.analysisSummary,
-      officeLocation: data.jobLocation,
+      officeLocation: exampleData.jobLocation,
       websiteLocation: 'Delhi', // Mock data for inconsistency
       linkedInLocation: 'Remote - USA', // Mock data for inconsistency
       phoneNumberAuthenticity: false, // Mock data

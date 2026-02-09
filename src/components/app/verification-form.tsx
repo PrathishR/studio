@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { VerificationResults } from './verification-results';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import React, { useState, useEffect, useRef, useActionState } from 'react';
 import { Paperclip } from 'lucide-react';
 
@@ -106,128 +105,11 @@ export function VerificationForm() {
                 placeholder="Paste the full job description here, or upload an image above."
                 className="min-h-[150px]"
                 defaultValue={
-                  state.result?.ocrText ||
                   'Data Analyst Intern. Pay a small onboarding fee to receive your offer letter. Guaranteed high salary for freshers.'
                 }
               />
             </div>
-
-            <Accordion type="single" collapsible className="w-full" defaultValue="company-details">
-              <AccordionItem value="company-details">
-                <AccordionTrigger className="text-lg font-semibold">Company Details</AccordionTrigger>
-                <AccordionContent className="grid gap-4 pt-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="companyName">Company Name</Label>
-                    <Input
-                      id="companyName"
-                      name="companyName"
-                      placeholder="e.g., Acme Inc."
-                      defaultValue="Info-sys"
-                      required
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="companyWebsite">Company Website URL</Label>
-                    <Input
-                      id="companyWebsite"
-                      name="companyWebsite"
-                      placeholder="https://example.com"
-                      defaultValue="https://infosys.example.com"
-                      type="url"
-                      required
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="companyLinkedIn">Company LinkedIn URL</Label>
-                    <Input
-                      id="companyLinkedIn"
-                      name="companyLinkedIn"
-                      placeholder="https://linkedin.com/company/example"
-                      defaultValue="https://linkedin.com/company/infosys-example"
-                      type="url"
-                      required
-                    />
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="recruiter-details">
-                <AccordionTrigger className="text-lg font-semibold">Recruiter Details</AccordionTrigger>
-                <AccordionContent className="grid gap-4 pt-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="recruiterName">Recruiter Name</Label>
-                    <Input
-                      id="recruiterName"
-                      name="recruiterName"
-                      placeholder="e.g., Jane Smith"
-                      defaultValue="John Doe"
-                      required
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="recruiterEmail">Recruiter Email</Label>
-                    <Input
-                      id="recruiterEmail"
-                      name="recruiterEmail"
-                      placeholder="jane.smith@example.com"
-                      defaultValue="infosys.hr@gmail.com"
-                      type="email"
-                      required
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="recruiterLinkedIn">Recruiter LinkedIn URL</Label>
-                    <Input
-                      id="recruiterLinkedIn"
-                      name="recruiterLinkedIn"
-                      placeholder="https://linkedin.com/in/janesmith"
-                      defaultValue="https://linkedin.com/in/johndoe-recruiter"
-                      type="url"
-                      required
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="recruiterJobRole">Recruiter Job Role</Label>
-                    <Input
-                      id="recruiterJobRole"
-                      name="recruiterJobRole"
-                      placeholder="e.g., HR Manager"
-                      defaultValue="HR Manager at Infosys"
-                      required
-                    />
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="job-details">
-                <AccordionTrigger className="text-lg font-semibold">
-                  Additional Job Details
-                </AccordionTrigger>
-                <AccordionContent className="grid gap-4 pt-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="jobLocation">Job Location</Label>
-                    <Input
-                      id="jobLocation"
-                      name="jobLocation"
-                      placeholder="e.g., Bangalore"
-                      defaultValue="Bangalore"
-                      required
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="contactNumber">Contact Number</Label>
-                    <Input
-                      id="contactNumber"
-                      name="contactNumber"
-                      placeholder="+91-1234567890"
-                      defaultValue="+91-9876543210"
-                      required
-                    />
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-
+            
             <SubmitButton />
           </form>
         </CardContent>
