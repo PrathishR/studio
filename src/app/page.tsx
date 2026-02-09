@@ -9,7 +9,6 @@ import {
   Linkedin,
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Separator } from '@/components/ui/separator';
 
 export default function Home() {
   return (
@@ -56,7 +55,7 @@ export default function Home() {
                 alt="Student at a laptop giving a thumbs up"
                 width={600}
                 height={500}
-                className="rounded-xl mx-auto"
+                className="rounded-xl mx-auto animate-float-up"
                 data-ai-hint="flat illustration student laptop"
               />
             </div>
