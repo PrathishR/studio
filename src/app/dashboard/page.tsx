@@ -14,7 +14,7 @@ export default function DashboardPage() {
             <p className="mt-4 text-lg text-muted-foreground">Please select your role to continue.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
-            <Link href="/login?role=student" className="group">
+            <Link href="/verify" className="group">
               <Card className="h-full transition-all duration-300 ease-in-out group-hover:border-primary group-hover:shadow-2xl group-hover:-translate-y-2">
                 <CardHeader className="flex flex-col items-center text-center p-8">
                   <div className="bg-primary/10 p-4 rounded-full mb-4">
@@ -25,7 +25,7 @@ export default function DashboardPage() {
                     Verify job postings and search for trusted opportunities.
                   </CardDescription>
                   <div className="mt-6 flex items-center text-primary font-semibold">
-                    Go to Student Dashboard
+                    Go to Verification Tool
                     <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                   </div>
                 </CardHeader>
