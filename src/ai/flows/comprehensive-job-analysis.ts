@@ -88,6 +88,8 @@ const prompt = ai.definePrompt({
   output: { schema: ComprehensiveAnalysisOutputSchema },
   prompt: `You are a comprehensive AI job fraud detection expert. Your task is to analyze all aspects of a job posting and return a structured JSON object with your findings.
 
+You must analyze the provided job description to identify the actual company name. The provided 'companyName' field in the input data might be a placeholder and should be considered secondary to what you find in the job description text.
+
 You must perform the following five analysis tasks based on the provided data and return your complete analysis in the specified JSON format.
 
 1.  **AI-Generated Red Flags:** Read the job description and identify any suspicious phrases or scam indicators. For each, provide the flagged phrase and an explanation of why it is a red flag. Examples include requests for fees, guaranteed high salaries for freshers, or vague job details.
@@ -98,7 +100,13 @@ You must perform the following five analysis tasks based on the provided data an
 
 4.  **Location, Contact & Reputation Validation:** Compare the office location listed in the job post, the company website, and LinkedIn. Check for authenticity of the phone number and any mentioned complaint patterns. Determine if location, contact, and reputation are consistent. Summarize any inconsistencies found.
 
-5.  **Overall Trust Score Calculation:** Based on ALL the factors and signals from the analyses above (email domain, company age, records, recruiter profile age, job description red flags, identity consistency, LinkedIn activity, and validation checks), calculate a final, single trust score from 0 to 100. A lower score indicates a higher likelihood of fraud.
+5.  **Overall Trust Score Calculation:** Based on ALL the factors and signals from the analyses above, calculate a final, single trust score from 0 to 100. The score MUST be heavily influenced by the company's public reputation and tier.
+    - **Tier 1 Companies (e.g., Google, Microsoft, IBM, Tata, major well-known multinationals):** If the company is clearly identified as Tier 1, the score MUST be **between 80 and 95**.
+    - **Tier 2 Companies (e.g., established national companies, well-known startups):** If the company is a recognizable Tier 2, the score should be **between 70 and 80**.
+    - **Tier 3 Companies (e.g., smaller, less-known but legitimate businesses):** For these companies, the score should be **between 45 and 70**.
+    - **Unknown/Suspicious Companies:** If the company name cannot be verified or seems fake, the score MUST be **below 40**.
+
+    **IMPORTANT SCORING HIERARCHY:** The company tier is the most critical factor. For a Tier 1 company, you should generate a high score (80-95) even if some of the other input signals (like a mismatched recruiter email or website location) seem inconsistent. You should still note these inconsistencies in the other parts of your analysis, but they must not drag the final score below the assigned tier range. Your primary task for the trust score is to categorize the company and assign a score based on this tier system. A lower score indicates a higher likelihood of fraud.
 
 Return a single JSON object containing all of these analyses.
 
