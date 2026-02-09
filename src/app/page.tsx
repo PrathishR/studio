@@ -116,31 +116,6 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-              <div className="bg-card/20 p-8 rounded-2xl border border-white/10">
-                  <div className="bg-primary/10 p-3 rounded-lg w-fit mb-4">
-                     <BookUser className="h-8 w-8 text-primary" />
-                  </div>
-                  <h2 className="text-3xl font-bold text-white">For Students</h2>
-                  <p className="mt-4 text-muted-foreground">Apply with confidence. Our AI shields you from scams, verifying every job so you can focus on building your career. Get detailed insights into why a job is trusted.</p>
-                  <Button variant="link" asChild className="p-0 mt-4 text-primary h-auto">
-                    <Link href="/dashboard">Explore Jobs <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                  </Button>
-              </div>
-              <div className="bg-card/20 p-8 rounded-2xl border border-white/10">
-                   <div className="bg-primary/10 p-3 rounded-lg w-fit mb-4">
-                     <Briefcase className="h-8 w-8 text-primary" />
-                  </div>
-                  <h2 className="text-3xl font-bold text-white">For Employers</h2>
-                  <p className="mt-4 text-muted-foreground">Attract top student talent. A high Trust Score builds credibility and shows candidates you are a legitimate, vetted employer, increasing your application quality.</p>
-                   <Button variant="link" asChild className="p-0 mt-4 text-primary h-auto">
-                    <Link href="/dashboard/hr">Post a Job <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                  </Button>
-              </div>
-          </div>
-        </section>
-
          <section id="cta" className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 text-center">
             <div className="max-w-2xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-bold text-white">Ready to Secure Your Future?</h2>
