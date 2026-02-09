@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useActionState } from 'react';
+import React, { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { verifyJobPosting, type StudentVerificationState } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -12,13 +12,27 @@ import { TrustScoreGauge } from './trust-score-gauge';
 import { ResultCard } from './result-card';
 import { AlertTriangle, Briefcase, CheckCircle, Linkedin, Upload, UserCheck, XCircle } from 'lucide-react';
 
+function SubmitButton() {
+  const { pending } = useFormStatus();
 
-function VerificationFormResults({ state }: { state: StudentVerificationState }) {
+  return (
+    <Button type="submit" className="w-full" disabled={pending}>
+      {pending ? 'Analyzing...' : (
+        <>
+          <Upload className="mr-2 h-4 w-4" />
+          Verify Job Posting
+        </>
+      )}
+    </Button>
+  );
+}
+
+function Results({ state }: { state: StudentVerificationState }) {
   const { pending } = useFormStatus();
 
   if (pending) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-8 mt-8">
         <Card>
           <CardHeader>
             <CardTitle>Analysis in Progress...</CardTitle>
@@ -51,7 +65,7 @@ function VerificationFormResults({ state }: { state: StudentVerificationState })
 
   if (!state.result && state.message) {
     return (
-      <Card className="bg-destructive/10 border-destructive">
+      <Card className="mt-8 bg-destructive/10 border-destructive">
         <CardHeader>
           <CardTitle className="text-destructive flex items-center gap-2">
             <AlertTriangle />
@@ -83,7 +97,7 @@ function VerificationFormResults({ state }: { state: StudentVerificationState })
   const scoreColor = score < 40 ? 'text-destructive' : score < 70 ? 'text-yellow-500' : 'text-green-500';
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 mt-8">
       <Card className="overflow-hidden">
         <CardHeader>
           <CardTitle className="text-2xl">Trust Score Analysis</CardTitle>
@@ -160,21 +174,26 @@ function VerificationFormResults({ state }: { state: StudentVerificationState })
 }
 
 
-function FormUI({
-  state,
-  imageDataUri,
-  imageName,
-  handleImageChange,
-}: {
-  state: StudentVerificationState;
-  imageDataUri: string;
-  imageName: string;
-  handleImageChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
-}) {
-  const { pending } = useFormStatus();
+export function VerificationForm() {
+  const initialState: StudentVerificationState = { result: undefined };
+  const [state, formAction] = useActionState(verifyJobPosting, initialState);
+  const [imageDataUri, setImageDataUri] = React.useState('');
+  const [imageName, setImageName] = React.useState('');
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setImageName(file.name);
+      const reader = new FileReader();
+      reader.onload = loadEvent => {
+        setImageDataUri(loadEvent.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   return (
-    <>
+    <form action={formAction}>
       <Card>
         <CardContent className="p-6">
           <div className="grid gap-6">
@@ -207,51 +226,13 @@ function FormUI({
               />
             </div>
 
-            <Button type="submit" className="w-full" disabled={pending}>
-              {pending ? 'Analyzing...' : (
-                <>
-                  <Upload className="mr-2 h-4 w-4" />
-                  Verify Job Posting
-                </>
-              )}
-            </Button>
+            <SubmitButton />
           </div>
         </CardContent>
       </Card>
+      
+      <Results state={state} />
 
-      <div className="mt-8">
-        <VerificationFormResults state={state} />
-      </div>
-    </>
-  );
-}
-
-export function VerificationForm() {
-  const initialState: StudentVerificationState = { result: undefined };
-  const [state, formAction] = useActionState(verifyJobPosting, initialState);
-  const [imageDataUri, setImageDataUri] = useState('');
-  const [imageName, setImageName] = useState('');
-
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setImageName(file.name);
-      const reader = new FileReader();
-      reader.onload = loadEvent => {
-        setImageDataUri(loadEvent.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  return (
-    <form action={formAction}>
-      <FormUI
-        state={state}
-        imageDataUri={imageDataUri}
-        imageName={imageName}
-        handleImageChange={handleImageChange}
-      />
     </form>
   );
 }
